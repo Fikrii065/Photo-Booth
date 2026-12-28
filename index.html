@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7e9e4">
+<title>Little Moments — Gen Z Photo Studio</title>
+<style>
+:root{--ink:#342b2a;--muted:#857775;--pink:#e8bdb5;--cream:#fffaf6;--line:#eadbd5;--accent:#a85f58}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#f7ddd5 0,transparent 32%),#f7f1eb;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1120px;margin:auto;padding:26px 22px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:Georgia,serif;font-size:24px;letter-spacing:.02em}.tag{font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+main{max-width:1120px;margin:16px auto 70px;padding:0 22px}.intro{text-align:center;margin:28px 0 30px}.intro h1{font:clamp(36px,6vw,58px)/1.05 Georgia,serif;margin:0 0 12px}.intro p{color:var(--muted);margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:22px;align-items:start}
+.panel{background:rgba(255,250,246,.9);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 16px 50px #75534b12}
+.camera-wrap{position:relative;background:#211d1c;border-radius:15px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}.placeholder{color:#f7e9e4;text-align:center;padding:25px}.placeholder .cam{font-size:42px}.placeholder p{color:#d6c3bd;font-size:13px}
+#countdown{position:absolute;inset:0;display:none;place-items:center;color:white;font-size:100px;font-weight:800;text-shadow:0 4px 20px #0008;background:#0002}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;background:#eee0da;color:var(--ink)}.btn.primary{background:var(--accent);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.options{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fffaf6;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:13px;cursor:pointer}.chip.active{background:#f0d8d1;border-color:#d9aaa0}
+select,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:white;color:var(--ink)}
+.preview-area{min-height:250px;display:grid;place-items:center;background:#f4e9e3;border-radius:15px;padding:14px}
+#strip{background:white;padding:12px;width:min(190px,100%);box-shadow:0 8px 25px #513b321c;display:grid;gap:8px}
+#strip .shot{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee;display:block}
+.strip-caption{text-align:center;font:12px Georgia,serif;letter-spacing:.08em;padding:5px 0 2px;color:#5d4945}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}.section-title{font:22px Georgia,serif;margin:0 0 12px}.result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#strip{transition:transform .28s ease,opacity .28s ease}
+.preview-area.result-ready{background:linear-gradient(135deg,#f7dce7,#fff9fb);position:relative}
+.preview-area.result-ready:before,.preview-area.result-ready:after{content:"✧  ♡  ✧";position:absolute;color:#d77ca5;font-size:20px;letter-spacing:8px;opacity:.85}
+.preview-area.result-ready:before{top:9px;left:12px}.preview-area.result-ready:after{bottom:9px;right:12px}
+#strip{background-image:linear-gradient(#e7cbd5 1px,transparent 1px),linear-gradient(90deg,#e7cbd5 1px,transparent 1px);background-size:12px 12px}
+#strip .strip-caption{font-weight:800;letter-spacing:.12em}
+#strip .shot{border:4px solid #fff;box-shadow:0 2px 8px #60414b22}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+#flash.active{animation:cameraFlash .38s ease-out}
+#countdown{animation:countPulse .7s ease-in-out}
+@keyframes countPulse{0%{transform:scale(.55);opacity:.2}45%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes cameraFlash{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+.qr-area{display:grid;place-items:center;min-height:130px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.qr-area img{width:132px;height:132px;image-rendering:pixelated}
+#frameUpload{width:100%;font-size:12px}
+.template-card{position:relative}
+.template-fav{position:absolute;right:7px;top:7px;border:0;border-radius:99px;background:#ffffffdd;color:#a45d7b;width:25px;height:25px;cursor:pointer;font-size:15px;line-height:1}
+.template-fav.active{background:#f8dce8;color:#a12e66}
+.sticker-overlay{position:absolute;z-index:5;font-size:28px;cursor:grab;touch-action:none;user-select:none;text-shadow:0 2px 7px #0005;transform:translate(-50%,-50%);padding:2px 4px;border:1px dashed transparent;border-radius:8px}.sticker-overlay:active{cursor:grabbing}.sticker-overlay:focus{outline:1px dashed var(--accent);border-color:#ffffff99}
+.per-photo-frames{display:grid;gap:6px}
+.per-photo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.per-photo-row select{max-width:150px;padding:6px;border:1px solid var(--line);border-radius:8px;background:white}
+.design-preview-note{font-size:11px;color:var(--muted);text-align:center;padding:6px}
+
+.template-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.template-card{border:1px solid var(--line);border-radius:13px;padding:9px;background:#fffaf6;text-align:left;cursor:pointer;color:var(--ink);transition:transform .18s,border-color .18s,box-shadow .18s}
+.template-card:hover{transform:translateY(-2px)}
+.template-card.active{border:2px solid var(--accent);box-shadow:0 5px 16px #a85f5820;padding:8px}
+.template-swatch{height:62px;border-radius:8px;margin-bottom:7px;display:grid;place-items:center;font:16px Georgia,serif;letter-spacing:.08em}
+.template-card strong{display:block;font-size:12px}
+.template-card small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.template-store{max-height:520px;overflow-y:auto;padding:2px 3px 5px;scrollbar-width:thin}
+.template-card{min-height:112px}
+
+#strip.animate{transform:scale(.96);opacity:.45}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gallery-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;min-width:0}
+.gallery-item img{width:100%;display:block;aspect-ratio:3/4;object-fit:contain;background:#f3ece8}
+.gallery-item button{width:100%;margin-top:6px;padding:7px;border:0;border-radius:8px;background:#eee0da;color:var(--ink);font-size:11px}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}header{padding-top:18px}.intro{margin-top:18px}.panel{padding:14px}}
+
+/* V10 — polished printed photo-strip finish */
+.preview-area{background:radial-gradient(circle at 15% 12%,#fff 0,transparent 36%),linear-gradient(145deg,#f5e5e7,#eee6e1);padding:24px;overflow:hidden}
+#strip{width:min(218px,100%);padding:13px 13px 15px;gap:8px;position:relative;border:1px solid #ffffffc9;box-shadow:0 18px 38px #47343a2b,0 3px 8px #47343a12;transform:rotate(-1deg);transition:transform .25s ease;isolation:isolate}
+#strip:before{content:"";position:absolute;inset:6px;border:1px solid #ffffffa8;pointer-events:none;z-index:0}
+#strip>*{position:relative;z-index:1}
+#strip .strip-caption{font-family:Georgia,serif;font-size:12px;letter-spacing:.16em;padding:8px 4px 10px;text-transform:uppercase}
+#strip .shot{aspect-ratio:4/3;border:5px solid #fff;box-shadow:0 3px 10px #49343b22;object-fit:cover}
+#strip .sticker-overlay{filter:drop-shadow(0 2px 2px #0003);font-size:25px}
+#strip .design-preview-note{font-size:8px;letter-spacing:.08em}
+@media(max-width:700px){.preview-area{padding:18px}#strip{width:min(205px,100%)}}
+
+</style>
+</head>
+<body>
+<header><div class="brand">Little Moments <span style="color:var(--accent)">✳</span></div><div class="tag">Your little photo studio</div></header>
+<main>
+  <section class="intro"><h1>Make a moment.<br><i>Keep it forever.</i></h1><p>A tiny photo booth, right in your browser.</p></section>
+  <section class="workspace">
+    <div class="panel">
+      <h2 class="section-title">Camera studio</h2>
+      <div class="camera-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="placeholder" id="placeholder"><div class="cam">◎</div><strong>Your camera is waiting</strong><p>Allow camera access to start your photo session.</p></div>
+        <div id="countdown"></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="start">Start camera</button>
+        <button class="btn" id="capture" disabled>Take photo</button>
+        <button class="btn" id="retake" disabled>Retake session</button>
+        <button class="btn" id="flip" disabled>Flip camera</button>
+      </div>
+      <p class="hint">Tip: gunakan pencahayaan dari depan dan posisikan wajah di tengah. Kamera hanya aktif setelah kamu menekan Start camera.</p>
+      <div class="field"><label>Photo filter</label><div class="options" id="filters">
+        <button class="chip active" data-filter="none">Original</button><button class="chip" data-filter="grayscale(1)">B&W</button><button class="chip" data-filter="sepia(.55)">Warm</button><button class="chip" data-filter="contrast(1.15) saturate(1.25)">Pop</button><button class="chip" data-filter="brightness(1.12) saturate(.8)">Soft</button>
+        <button class="chip" data-filter="brightness(.78) contrast(1.22) saturate(.82)">Dark Cinema</button>
+        <button class="chip" data-filter="brightness(.82) contrast(1.12) saturate(.65) sepia(.2)">Vintage Dark</button>
+        <button class="chip" data-filter="brightness(.76) contrast(1.18) saturate(.8) hue-rotate(12deg)">Midnight Blue</button>
+        <button class="chip" data-filter="brightness(.92) contrast(1.3) saturate(.9)">Night Flash</button>
+      </div></div>
+      <div class="field"><label>Photo strip style</label><div class="options" id="styles">
+        <button class="chip active" data-style="classic">Classic</button><button class="chip" data-style="blush">Blush</button><button class="chip" data-style="midnight">Midnight</button>
+      </div></div>
+    </div>
+    <aside class="panel">
+      <h2 class="section-title">Your photo strip</h2>
+      <div class="preview-area"><div id="strip"><div class="strip-caption">LITTLE MOMENTS</div></div></div>
+      <div class="field"><label>Jumlah foto</label><select id="photoCount"><option value="3">3 photos</option><option value="4" selected>4 photos</option><option value="6">6 photos</option></select></div>
+      <div class="field"><label>Template Store · pilih desain</label>
+        <p class="hint">15 curated looks · pilih vibe yang paling kamu suka.</p>
+        <div class="template-store" id="templateStore">
+          <button class="template-card active" data-preset="korean"><span class="template-swatch" style="background:#f5e6e1;color:#795b55">LITTLE MOMENTS</span><strong>Korean Clean</strong><small>Soft blush · minimal</small></button>
+          <button class="template-card" data-preset="polaroid"><span class="template-swatch" style="background:#fff;color:#4b4140;box-shadow:inset 0 0 0 5px #eee">♡ 01 ♡</span><strong>Polaroid</strong><small>White border · timeless</small></button>
+          <button class="template-card" data-preset="love"><span class="template-swatch" style="background:#f4dce2;color:#914e66">♡ LOVE ♡</span><strong>Love Notes</strong><small>Romantic pink</small></button>
+          <button class="template-card" data-preset="birthday"><span class="template-swatch" style="background:#f5e8c9;color:#8a6333">HAPPY DAY ✦</span><strong>Birthday</strong><small>Warm celebration</small></button>
+          <button class="template-card" data-preset="couple"><span class="template-swatch" style="background:#e7e2ed;color:#625574">YOU & ME</span><strong>Couple</strong><small>Lavender memories</small></button>
+          <button class="template-card" data-preset="matcha"><span class="template-swatch" style="background:#e4eadc;color:#52634c">MATCHA MOOD</span><strong>Matcha Mood</strong><small>Sage green · calm</small></button>
+          <button class="template-card" data-preset="cherry"><span class="template-swatch" style="background:#5a2638;color:#ffe8e9">CHERRY COLA</span><strong>Cherry Cola</strong><small>Deep cherry · glossy</small></button>
+          <button class="template-card" data-preset="denim"><span class="template-swatch" style="background:#dce8f2;color:#3f5f7b">DENIM DIARY</span><strong>Denim Diary</strong><small>Washed blue · Y2K</small></button>
+          <button class="template-card" data-preset="mocha"><span class="template-swatch" style="background:#e9ddd0;color:#725442">MOCHA MUSE</span><strong>Mocha Muse</strong><small>Latte brown · warm</small></button>
+          <button class="template-card" data-preset="silver"><span class="template-swatch" style="background:#e5e7eb;color:#4b5563">SILVER FLASH</span><strong>Silver Flash</strong><small>Chrome grey · night out</small></button>
+          <button class="template-card" data-preset="ballet"><span class="template-swatch" style="background:#f1e7eb;color:#9b7184">BALLETCORE</span><strong>Balletcore</strong><small>Powder pink · satin</small></button>
+          <button class="template-card" data-preset="butter"><span class="template-swatch" style="background:#f5edc9;color:#88733d">BUTTER DAYS</span><strong>Butter Days</strong><small>Butter yellow · sunny</small></button>
+          <button class="template-card" data-preset="espresso"><span class="template-swatch" style="background:#44332f;color:#f4e5d5">ESPRESSO CLUB</span><strong>Espresso Club</strong><small>Dark coffee · chic</small></button>
+          <button class="template-card" data-preset="ocean"><span class="template-swatch" style="background:#dce9ed;color:#466a78">OCEAN CLUB</span><strong>Ocean Club</strong><small>Coastal blue · fresh</small></button>
+          <button class="template-card" data-preset="midnight"><span class="template-swatch" style="background:#282638;color:#e9dff4">MIDNIGHT EDIT</span><strong>Midnight Edit</strong><small>Plum night · editorial</small></button>
+          <button class="template-card" data-preset="newspaper"><span class="template-swatch" style="background:#eee9df;color:#45413d">THE PHOTO ISSUE</span><strong>Newspaper</strong><small>Monochrome · magazine</small></button>
+
+        </div>
+      </div>
+      <div class="field"><label>Preview & favorites</label>
+        <div class="options"><button class="btn" id="designPreview" type="button">Preview design</button><button class="btn" id="showFavorites" type="button">♡ Favorites only</button></div>
+      </div>
+      <div class="field"><label>Layout strip</label><select id="template"><option value="classic">Classic vertical</option><option value="compact">Compact grid</option><option value="film">Film contact sheet</option></select></div>
+      <div class="field"><label>Custom frame color</label><input id="frameColor" type="color" value="#ffffff" style="height:42px;padding:4px"></div>
+      <div class="field"><label>Upload custom frame (PNG transparan)</label><input id="frameUpload" type="file" accept="image/png,image/webp"></div>
+      <p class="hint">Frame akan ditumpuk di atas foto. Gunakan PNG transparan agar foto tetap terlihat.</p>
+      <div class="field"><label>Stiker · bisa pilih lebih dari satu</label><div class="options" id="stickers"><button class="chip active" data-sticker="">None</button><button class="chip" data-sticker="♥">♥ Heart</button><button class="chip" data-sticker="✦">✦ Sparkle</button><button class="chip" data-sticker="☺">☺ Smile</button><button class="chip" data-sticker="★">★ Star</button></div><p class="hint" id="stickerHelp">Pilih beberapa stiker. Klik stiker yang aktif untuk menghapusnya, lalu geser tiap stiker di preview.</p><p class="hint" id="stickerCount">0 stiker dipilih</p></div>
+      <div class="field"><label>Background hasil foto</label>
+        <select id="resultBackground">
+          <option value="grid">Pinterest Grid · pink</option>
+          <option value="blush">Blush Paper</option>
+          <option value="cream">Clean Cream</option>
+          <option value="editorial">Dark Editorial</option>
+          <option value="sage">Sage Paper</option>
+          <option value="mocha">Mocha Paper</option>
+          <option value="blue">Denim Blue</option>
+          <option value="silver">Silver Chrome</option>
+        </select>
+      </div>
+      <div class="field"><label>Caption</label><input id="caption" type="text" maxlength="28" value="LITTLE MOMENTS" placeholder="Add a little note"></div>
+      <div class="field"><label>Tanggal (opsional)</label><input id="photoDate" type="text" maxlength="24" placeholder="e.g. 29 DEC 2026"></div>
+      <div class="field"><label>Posisi caption</label><select id="captionPosition"><option value="top">Atas</option><option value="center">Tengah header</option><option value="bottom">Bawah foto</option></select></div>
+      <div class="field"><label>Frame per foto</label><div id="perPhotoFrames" class="per-photo-frames"><span class="hint">Ambil foto untuk mengatur frame tiap foto.</span></div></div>
+      <p class="hint">Stiker di preview bisa digeser dengan mouse atau jari. Posisi ikut tersimpan di hasil JPG.</p>
+      <div class="field"><label>Session</label><p class="hint" id="status">Belum ada foto. Ambil 4 foto untuk membuat strip.</p></div>
+      <div class="result-actions"><button class="btn primary" id="download" disabled>Download strip</button><button class="btn" id="sharePhoto" disabled>Share photo</button><button class="btn" id="saveGallery" disabled>Save to gallery</button><button class="btn" id="clear" disabled>Clear photos</button></div>
+      <div class="field"><label>QR code booth</label><div id="qrArea" class="qr-area"><span class="hint">QR akan muncul saat website dibuka melalui HTTPS.</span></div><p class="hint">QR membuka halaman Little Moments. Bagikan file hasil foto melalui tombol Share photo.</p></div>
+      <p class="hint">Foto diproses di browser. Galeri disimpan di penyimpanan lokal browser perangkat ini.</p>
+      <div class="field"><label>Gallery</label><div id="gallery" class="gallery"><span class="hint">Belum ada hasil tersimpan.</span></div></div>
+    </aside>
+  </section>
+</main>
+<footer>Made for your memories · Little Moments Photo Booth</footer>
+<div id="flash"></div>
+<script>
+const video=document.querySelector('#video'), placeholder=document.querySelector('#placeholder');
+const startBtn=document.querySelector('#start'), captureBtn=document.querySelector('#capture'), retakeBtn=document.querySelector('#retake'), flipBtn=document.querySelector('#flip');
+const strip=document.querySelector('#strip'), statusEl=document.querySelector('#status'), countdown=document.querySelector('#countdown');
+const downloadBtn=document.querySelector('#download'), saveGalleryBtn=document.querySelector('#saveGallery'), clearBtn=document.querySelector('#clear'), caption=document.querySelector('#caption');
+const photoCountEl=document.querySelector('#photoCount'), templateEl=document.querySelector('#template'), frameColorEl=document.querySelector('#frameColor');
+const resultBackgroundEl=document.querySelector('#resultBackground'), photoDateEl=document.querySelector('#photoDate');
+const captionPositionEl=document.querySelector('#captionPosition'), perPhotoFramesEl=document.querySelector('#perPhotoFrames');
+const designPreviewBtn=document.querySelector('#designPreview'), showFavoritesBtn=document.querySelector('#showFavorites');
+let designPreview=false, favoritesOnly=false, stickerItems=[], nextStickerId=1, shotFrameEnabled=[];
+const frameUpload=document.querySelector('#frameUpload'), sharePhotoBtn=document.querySelector('#sharePhoto'), qrArea=document.querySelector('#qrArea'), flash=document.querySelector('#flash');
+let customFrame=null, activePreset='korean';
+const presets={
+ korean:{bg:'#f5e6e1',fg:'#795b55',border:'#fffaf6',borderSize:10,caption:'LITTLE MOMENTS',footer:'A LITTLE MEMORY ✳'},
+ polaroid:{bg:'#eee9e4',fg:'#4b4140',border:'#ffffff',borderSize:24,caption:'POLAROID DAYS',footer:'ONE MOMENT, FOREVER'},
+ love:{bg:'#f4dce2',fg:'#914e66',border:'#fff5f7',borderSize:12,caption:'LOVE NOTES ♡',footer:'MADE WITH LOVE'},
+ birthday:{bg:'#f5e8c9',fg:'#8a6333',border:'#fff9e9',borderSize:12,caption:'HAPPY DAY ✦',footer:'A DAY TO REMEMBER'},
+ couple:{bg:'#e7e2ed',fg:'#625574',border:'#f8f5fb',borderSize:12,accent:'#a99bc4',caption:'YOU & ME',footer:'TOGETHER IS A GOOD PLACE'},
+ matcha:{bg:'#e4eadc',fg:'#52634c',border:'#f8faf3',borderSize:13,accent:'#879b79',caption:'MATCHA MOOD',footer:'SLOW DAYS, SOFT MEMORIES'},
+ cherry:{bg:'#5a2638',fg:'#ffe8e9',border:'#f8dce2',borderSize:13,accent:'#c96b83',caption:'CHERRY COLA',footer:'A LITTLE AFTER HOURS'},
+ denim:{bg:'#dce8f2',fg:'#3f5f7b',border:'#f8fbff',borderSize:13,accent:'#7194b2',caption:'DENIM DIARY',footer:'A SNAPSHOT OF US'},
+ mocha:{bg:'#e9ddd0',fg:'#725442',border:'#fff8ef',borderSize:13,accent:'#b18a6e',caption:'MOCHA MUSE',footer:'WARM TONES, GOOD TIMES'},
+ silver:{bg:'#e5e7eb',fg:'#4b5563',border:'#fafafa',borderSize:13,accent:'#8d98a8',caption:'SILVER FLASH',footer:'NIGHTS WE REMEMBER'},
+ ballet:{bg:'#f1e7eb',fg:'#805b6d',border:'#fff9fb',borderSize:14,accent:'#c99caf',caption:'BALLETCORE',footer:'SOFTLY, IN THE MOMENT'},
+ butter:{bg:'#f5edc9',fg:'#88733d',border:'#fffbed',borderSize:13,accent:'#d7bd6b',caption:'BUTTER DAYS',footer:'A LITTLE SUNSHINE'},
+ espresso:{bg:'#44332f',fg:'#f4e5d5',border:'#f7eee5',borderSize:13,accent:'#b88c70',caption:'ESPRESSO CLUB',footer:'SLOW SIPS, GOOD MEMORIES'},
+ ocean:{bg:'#dce9ed',fg:'#466a78',border:'#f7fbfc',borderSize:13,accent:'#83aebb',caption:'OCEAN CLUB',footer:'POSTCARDS FROM US'},
+ midnight:{bg:'#282638',fg:'#e9dff4',border:'#f4edf8',borderSize:13,accent:'#a995c8',caption:'MIDNIGHT EDIT',footer:'AFTER HOURS, ALWAYS'},
+ newspaper:{bg:'#eee9df',fg:'#45413d',border:'#fffdf7',borderSize:13,accent:'#77716a',caption:'THE PHOTO ISSUE',footer:'VOL. 01 · THE GOOD DAYS'}
+};
+const galleryEl=document.querySelector('#gallery');
+let stream=null, shots=[], filter='none', stripStyle='classic', facing='user', busy=false, latestDataUrl=null;
+const filterButtons=[...document.querySelectorAll('#filters .chip')], styleButtons=[...document.querySelectorAll('#styles .chip')];
+const targetCount=()=>Number(photoCountEl.value);
+function shutter(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=new AC(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(1050,ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(420,ctx.currentTime+.09);
+  gain.gain.setValueAtTime(.16,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.13);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.14);osc.onended=()=>ctx.close();
+ }catch(e){}
+}
+function animatePreview(){strip.classList.add('animate');setTimeout(()=>strip.classList.remove('animate'),180)}
+function updatePreview(){
+ animatePreview();strip.innerHTML='';
+ const cap=document.createElement('div');cap.className='strip-caption';cap.textContent=caption.value||'LITTLE MOMENTS';strip.append(cap);
+ const previewShots=shots.length?shots:(designPreview?Array.from({length:targetCount()},(_,i)=>null):[]);
+ previewShots.forEach((data,i)=>{
+  const wrap=document.createElement('div');wrap.style.position='relative';
+  const img=document.createElement('div');img.className='shot';
+  if(data){img.style.backgroundImage=`url("${data}")`;img.style.backgroundSize='cover';img.style.backgroundPosition='center';img.style.filter=filter}
+  else{img.textContent=`PHOTO ${i+1}`;img.style.cssText+=';aspect-ratio:4/3;background:linear-gradient(135deg,#f4dce6,#eee8ed);display:grid;place-items:center;color:#a77b91;font:600 13px Arial;letter-spacing:2px'}
+  wrap.append(img);
+  if(customFrame&&shotFrameEnabled[i]!==false){const overlay=document.createElement('img');overlay.src=customFrame.src;overlay.alt='';overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none';wrap.append(overlay)}
+  strip.append(wrap);
+ });
+ if(stickerItems.length&&shots.length){
+  strip.style.position='relative';
+  stickerItems.forEach(item=>{const mark=document.createElement('span');mark.className='sticker-overlay';mark.dataset.stickerId=item.id;mark.textContent=item.char;mark.style.left=(item.x*100)+'%';mark.style.top=(item.y*100)+'%';mark.setAttribute('aria-label','Stiker '+item.char);mark.tabIndex=0;strip.append(mark);enableStickerDrag(mark,item)})
+ }
+ if(!shots.length&&!designPreview){const empty=document.createElement('div');empty.style.cssText='aspect-ratio:4/3;background:#f1e8e3;display:grid;place-items:center;color:#a28e87;font-size:12px;text-align:center;padding:12px';empty.textContent='Your photos will appear here';strip.append(empty)}
+ renderPerPhotoFrameControls();
+ if(designPreview&&!shots.length){const note=document.createElement('div');note.className='design-preview-note';note.textContent='Preview desain contoh · foto asli belum diambil';strip.append(note)}
+ const preset=presets[activePreset],bg=frameColorEl.value,fg=stripStyle==='midnight'?'#f7e9e4':stripStyle==='blush'?'#754e4a':preset.fg;
+ strip.style.background=bg;strip.style.color=fg;strip.querySelector('.strip-caption').style.color=fg;
+ const previewArea=document.querySelector('.preview-area');previewArea.classList.toggle('result-ready',shots.length===targetCount());
+ const previewBg=resultBackgroundEl.value;
+ strip.style.backgroundImage=previewBg==='grid'?'linear-gradient(#e7cbd5 1px,transparent 1px),linear-gradient(90deg,#e7cbd5 1px,transparent 1px)':previewBg==='blush'?'radial-gradient(#efc8d7 1px,transparent 1px)':'none';
+ strip.style.backgroundSize=previewBg==='grid'?'12px 12px':previewBg==='blush'?'10px 10px':'auto';
+ const previewPalette={sage:'#f4f7f0',mocha:'#f7f0e8',blue:'#f1f6fb',silver:'#f4f5f7'};
+ strip.style.backgroundColor=previewBg==='editorial'?'#302b36':previewPalette[previewBg]|| (previewBg==='cream'?'#fffaf4':bg);
+ strip.style.color=previewBg==='editorial'?'#fff1f6':fg;
+ strip.style.borderColor=preset.accent||preset.fg;
+ const n=targetCount();statusEl.textContent=shots.length?`${shots.length} dari ${n} foto berhasil diambil.`:`Belum ada foto. Ambil ${n} foto untuk membuat strip.`;
+ captureBtn.disabled=!stream||shots.length>=n||busy;
+ downloadBtn.disabled=shots.length!==n;saveGalleryBtn.disabled=shots.length!==n;sharePhotoBtn.disabled=shots.length!==n;clearBtn.disabled=!shots.length;
+}
+function paintStickerControls(){
+ document.querySelectorAll('#stickers .chip').forEach(b=>{const v=b.dataset.sticker;b.classList.toggle('active',v===''?stickerItems.length===0:stickerItems.some(item=>item.char===v))});
+ const count=document.querySelector('#stickerCount');if(count)count.textContent=`${stickerItems.length} stiker dipilih`;
+}
+function enableStickerDrag(el,item){
+ let startX=0,startY=0,origX=0,origY=0;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);startX=e.clientX;startY=e.clientY;origX=item.x;origY=item.y});
+ el.addEventListener('pointermove',e=>{if(!el.hasPointerCapture(e.pointerId))return;const r=strip.getBoundingClientRect();item.x=Math.max(.02,Math.min(.98,origX+(e.clientX-startX)/r.width));item.y=Math.max(.02,Math.min(.98,origY+(e.clientY-startY)/r.height));el.style.left=(item.x*100)+'%';el.style.top=(item.y*100)+'%'});
+ el.addEventListener('dblclick',()=>{stickerItems=stickerItems.filter(x=>x.id!==item.id);paintStickerControls();updatePreview()});
+}
+
+function renderPerPhotoFrameControls(){
+ perPhotoFramesEl.innerHTML='';
+ if(!shots.length){perPhotoFramesEl.innerHTML='<span class="hint">Ambil foto untuk mengatur frame tiap foto.</span>';return}
+ shots.forEach((_,i)=>{
+  if(shotFrameEnabled[i]===undefined)shotFrameEnabled[i]=true;
+  const row=document.createElement('label');row.className='per-photo-row';const title=document.createElement('span');title.textContent=`Foto ${i+1}`;
+  const select=document.createElement('select');select.innerHTML='<option value="on">Gunakan frame upload</option><option value="off">Tanpa frame</option>';select.value=shotFrameEnabled[i]?'on':'off';
+  select.addEventListener('change',()=>{shotFrameEnabled[i]=select.value==='on';updatePreview()});row.append(title,select);perPhotoFramesEl.append(row);
+ });
+}
+function setFilter(value){filter=value;filterButtons.forEach(b=>b.classList.toggle('active',b.dataset.filter===value));video.style.filter=value;updatePreview()}
+filterButtons.forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+styleButtons.forEach(b=>b.addEventListener('click',()=>{stripStyle=b.dataset.style;styleButtons.forEach(x=>x.classList.toggle('active',x===b));updatePreview()}));
+document.querySelectorAll('#stickers .chip').forEach(b=>b.addEventListener('click',()=>{
+ const value=b.dataset.sticker;
+ if(!value){stickerItems=[]}
+ else{
+  const existing=stickerItems.findIndex(item=>item.char===value);
+  if(existing>=0)stickerItems.splice(existing,1);
+  else{const offset=stickerItems.length;stickerItems.push({id:nextStickerId++,char:value,x:Math.max(.08,Math.min(.92,.72-(offset%3)*.2)),y:Math.max(.06,Math.min(.94,.12+Math.floor(offset/3)*.12))})}
+ }
+ paintStickerControls();updatePreview();
+}));
+[caption,photoCountEl,templateEl,frameColorEl,resultBackgroundEl,photoDateEl,captionPositionEl].forEach(el=>el.addEventListener('input',updatePreview));
+let favoriteTemplates=[];try{favoriteTemplates=JSON.parse(localStorage.getItem('littleMomentsFavorites')||'[]')}catch(e){}
+function paintTemplateFavorites(){
+ document.querySelectorAll('.template-card').forEach(card=>{
+  let fav=card.querySelector('.template-fav');if(!fav){fav=document.createElement('span');fav.className='template-fav';fav.setAttribute('role','button');fav.setAttribute('tabindex','0');card.append(fav)}
+  const active=favoriteTemplates.includes(card.dataset.preset);fav.textContent=active?'♥':'♡';fav.classList.toggle('active',active);
+  fav.onclick=e=>{e.stopPropagation();toggleFavorite(card.dataset.preset)};
+  fav.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleFavorite(card.dataset.preset)}};
+  card.hidden=favoritesOnly&&!active;
+ });
+}
+function toggleFavorite(id){favoriteTemplates=favoriteTemplates.includes(id)?favoriteTemplates.filter(x=>x!==id):[...favoriteTemplates,id];try{localStorage.setItem('littleMomentsFavorites',JSON.stringify(favoriteTemplates))}catch(e){}paintTemplateFavorites()}
+showFavoritesBtn.addEventListener('click',()=>{favoritesOnly=!favoritesOnly;showFavoritesBtn.textContent=favoritesOnly?'♥ Show all templates':'♡ Favorites only';paintTemplateFavorites()});
+designPreviewBtn.addEventListener('click',()=>{designPreview=!designPreview;designPreviewBtn.textContent=designPreview?'Hide preview':'Preview design';updatePreview()});
+document.querySelectorAll('.template-card').forEach(card=>card.addEventListener('click',()=>{
+ activePreset=card.dataset.preset;
+ try{localStorage.setItem('littleMomentsPreset',activePreset)}catch(e){}
+ document.querySelectorAll('.template-card').forEach(c=>c.classList.toggle('active',c===card));
+ const preset=presets[activePreset];frameColorEl.value=preset.bg;caption.value=preset.caption;
+ updatePreview();
+}));
+frameUpload.addEventListener('change',()=>{
+ const file=frameUpload.files&&frameUpload.files[0];if(!file)return;
+ if(!/^image\/(png|webp)$/.test(file.type)){alert('Gunakan file PNG atau WebP.');frameUpload.value='';return}
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{customFrame=img;updatePreview()};img.src=reader.result};reader.readAsDataURL(file);
+});
+function makePageQR(){
+ const url=location.href.split('#')[0];
+ if(!/^https?:$/.test(location.protocol)){qrArea.textContent='QR tersedia setelah website dipasang di hosting HTTPS.';return}
+ const img=document.createElement('img');img.alt='QR code untuk membuka Little Moments';
+ img.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(url);
+ qrArea.replaceChildren(img);
+}
+photoCountEl.addEventListener('change',()=>{if(shots.length>targetCount())shots=shots.slice(0,targetCount());updatePreview()});
+async function startCamera(){
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}},audio:false});
+  video.srcObject=stream;video.style.display='block';placeholder.style.display='none';startBtn.textContent='Camera on';startBtn.disabled=true;captureBtn.disabled=false;retakeBtn.disabled=false;flipBtn.disabled=false;
+ }catch(e){alert('Kamera tidak bisa dibuka. Izinkan akses kamera dan pastikan website dibuka lewat HTTPS atau localhost.');}
+}
+startBtn.addEventListener('click',startCamera);
+flipBtn.addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';await startCamera()});
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function countdownShot(){
+ for(let n=3;n>0;n--){countdown.textContent=n;countdown.style.display='grid';await wait(700)}
+ countdown.style.display='none';
+}
+captureBtn.addEventListener('click',async()=>{
+ if(!stream||busy||shots.length>=targetCount())return;busy=true;captureBtn.disabled=true;
+ await countdownShot();
+ const c=document.createElement('canvas');c.width=video.videoWidth||1280;c.height=video.videoHeight||960;
+ const ctx=c.getContext('2d');
+ if(facing==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}
+ ctx.filter='none';ctx.drawImage(video,0,0,c.width,c.height);shutter();
+ flash.classList.remove('active');void flash.offsetWidth;flash.classList.add('active');
+ shots.push(c.toDataURL('image/jpeg',.92));shotFrameEnabled.push(true);busy=false;updatePreview();
+ if(shots.length===targetCount())statusEl.textContent='Selesai! Photo strip kamu siap di-download atau disimpan ke galeri.';
+});
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none';placeholder.style.display='grid';startBtn.disabled=false;startBtn.textContent='Start camera';captureBtn.disabled=true;flipBtn.disabled=true}
+function clearSession(){shots=[];shotFrameEnabled=[];updatePreview()}
+clearBtn.addEventListener('click',clearSession);
+retakeBtn.addEventListener('click',()=>{clearSession();if(!stream)startCamera()});
+async function renderStrip(){
+ const n=targetCount(),preset=presets[activePreset];
+ const images=shots.map(src=>{const img=new Image();img.src=src;return img});await Promise.all(images.map(img=>img.decode()));
+ const c=document.createElement('canvas'),x=c.getContext('2d');
+ const pad=58,gap=25,headerH=154,footerH=112,photoW=620,photoH=465;
+ c.width=photoW+pad*2;c.height=headerH+n*photoH+Math.max(0,n-1)*gap+footerH+pad;
+ const themes={
+  grid:{bg:'#fffafd',line:'#eadde5',accent:'#df8eb2',text:'#39243b'},
+  blush:{bg:'#f9e8ed',line:'#efcbd8',accent:'#ce759d',text:'#63394f'},
+  cream:{bg:'#fffaf2',line:'#eadfd1',accent:'#b98c8c',text:'#59494a'},
+  editorial:{bg:'#302b36',line:'#514454',accent:'#ed9bc0',text:'#fff1f6'},
+  sage:{bg:'#f4f7f0',line:'#dce5d5',accent:'#879b79',text:'#52634c'},
+  mocha:{bg:'#f7f0e8',line:'#e8d8c9',accent:'#b18a6e',text:'#725442'},
+  blue:{bg:'#f1f6fb',line:'#d5e2ef',accent:'#7194b2',text:'#3f5f7b'},
+  silver:{bg:'#f4f5f7',line:'#d9dde3',accent:'#8d98a8',text:'#4b5563'}
+ };
+ const theme={...(themes[resultBackgroundEl.value]||themes.grid)};
+ theme.accent=preset.accent||theme.accent;theme.text=preset.fg||theme.text;
+ x.fillStyle=theme.bg;x.fillRect(0,0,c.width,c.height);
+ if(resultBackgroundEl.value==='grid'){
+  x.strokeStyle=theme.line;x.lineWidth=1;
+  for(let gx=0;gx<c.width;gx+=24){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,c.height);x.stroke()}
+  for(let gy=0;gy<c.height;gy+=24){x.beginPath();x.moveTo(0,gy);x.lineTo(c.width,gy);x.stroke()}
+ }else if(resultBackgroundEl.value==='blush'){
+  x.fillStyle='#efc7d6';for(let gx=14;gx<c.width;gx+=28)for(let gy=14;gy<c.height;gy+=28){x.beginPath();x.arc(gx,gy,1.5,0,Math.PI*2);x.fill()}
+ }
+ // Double inset border gives the strip a real printed-paper finish.
+ x.strokeStyle=theme.line;x.lineWidth=2;x.strokeRect(16,16,c.width-32,c.height-32);
+ x.strokeStyle='#ffffffb8';x.lineWidth=2;x.strokeRect(23,23,c.width-46,c.height-46);
+ const capText=(caption.value||preset.caption).toUpperCase();
+ x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillStyle=theme.accent;x.font='600 19px Arial';x.fillText('L I T T L E   M O M E N T S',c.width/2,57);
+ x.fillStyle=theme.text;x.font='bold 47px Georgia';
+ const maxTitleW=c.width-90;let title=capText;
+ while(x.measureText(title).width>maxTitleW&&title.length>8)title=title.slice(0,-1);
+ if(title!==capText)title=title.trim()+'…';
+ const capY=captionPositionEl.value==='center'?112:captionPositionEl.value==='bottom'?136:105;
+ x.fillText(title,c.width/2,capY);
+ x.fillStyle=theme.accent;x.fillRect(c.width/2-42,headerH-14,84,3);
+ const dateText=photoDateEl.value.trim();
+ if(dateText){x.fillStyle=theme.text;x.font='17px Arial';x.fillText(dateText.toUpperCase(),c.width/2,headerH-28)}
+ function sparkle(cx,cy,size){x.save();x.strokeStyle=theme.accent;x.lineWidth=3;x.beginPath();x.moveTo(cx,cy-size);x.lineTo(cx,cy+size);x.moveTo(cx-size,cy);x.lineTo(cx+size,cy);x.stroke();x.restore()}
+ images.forEach((img,i)=>{
+  const xx=pad,yy=headerH+i*(photoH+gap);
+  // Soft shadow, white photographic border, and a fine accent keyline.
+  x.save();x.shadowColor='#39283235';x.shadowBlur=20;x.shadowOffsetY=8;x.fillStyle='#fff';x.fillRect(xx-13,yy-13,photoW+26,photoH+26);x.restore();
+  x.strokeStyle=theme.accent;x.lineWidth=2;x.strokeRect(xx-13,yy-13,photoW+26,photoH+26);
+  x.save();x.beginPath();x.rect(xx,yy,photoW,photoH);x.clip();x.filter=filter;x.drawImage(img,xx,yy,photoW,photoH);x.restore();
+  if(customFrame&&shotFrameEnabled[i]!==false){x.save();x.filter='none';x.drawImage(customFrame,xx,yy,photoW,photoH);x.restore()}
+  // Tiny numbered marker, styled like a print contact sheet.
+  x.save();x.fillStyle=theme.bg;x.beginPath();x.arc(xx+24,yy+24,16,0,Math.PI*2);x.fill();x.fillStyle=theme.text;x.font='bold 16px Arial';x.textAlign='center';x.fillText(String(i+1).padStart(2,'0'),xx+24,yy+30);x.restore();
+  sparkle(xx+photoW-28,yy+28,8);
+ });
+ // Sticker coordinates stay relative to the complete strip, including the header.
+ stickerItems.forEach(item=>{x.save();x.font='54px sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#0004';x.shadowBlur=6;x.fillText(item.char,item.x*c.width,headerH+item.y*(c.height-headerH-footerH));x.restore()});
+ const fy=c.height-55;
+ x.strokeStyle=theme.line;x.lineWidth=2;x.beginPath();x.moveTo(105,fy-28);x.lineTo(c.width-105,fy-28);x.stroke();
+ x.textAlign='center';x.fillStyle=theme.text;x.font='italic 25px Georgia';x.fillText(preset.footer,c.width/2,fy+8);
+ x.fillStyle=theme.accent;x.font='14px Arial';x.fillText('✦  MADE WITH LOVE  ✦',c.width/2,c.height-22);
+ return c.toDataURL('image/jpeg',.96);
+}
+downloadBtn.addEventListener('click',async()=>{if(shots.length!==targetCount())return;latestDataUrl=await renderStrip();const a=document.createElement('a');a.download='little-moments-photo-strip.jpg';a.href=latestDataUrl;a.click()});
+sharePhotoBtn.addEventListener('click',async()=>{
+ if(shots.length!==targetCount())return;
+ latestDataUrl=await renderStrip();
+ const blob=await (await fetch(latestDataUrl)).blob();
+ const file=new File([blob],'little-moments-photo-strip.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'My Little Moments photo strip',text:'Made with Little Moments ✳'})}catch(e){}
+ }else{
+  const a=document.createElement('a');a.href=latestDataUrl;a.download=file.name;a.click();
+  alert('Fitur share file tidak didukung browser ini. File disiapkan untuk di-download.');
+ }
+});
+function getGallery(){try{return JSON.parse(localStorage.getItem('littleMomentsGallery')||'[]')}catch(e){return []}}
+try{const savedPreset=localStorage.getItem('littleMomentsPreset');if(savedPreset&&presets[savedPreset]){activePreset=savedPreset;document.querySelectorAll('.template-card').forEach(c=>c.classList.toggle('active',c.dataset.preset===savedPreset));frameColorEl.value=presets[savedPreset].bg;caption.value=presets[savedPreset].caption}}catch(e){}
+function paintGallery(){
+ const items=getGallery();galleryEl.innerHTML='';
+ if(!items.length){galleryEl.innerHTML='<span class="hint">Belum ada hasil tersimpan.</span>';return}
+ items.forEach((item,i)=>{const card=document.createElement('div');card.className='gallery-item';const img=document.createElement('img');img.src=item.data;img.alt='Saved photo strip';const btn=document.createElement('button');btn.textContent='Download';btn.addEventListener('click',()=>{const a=document.createElement('a');a.href=item.data;a.download=`little-moments-${i+1}.jpg`;a.click()});card.append(img,btn);galleryEl.append(card)});
+}
+saveGalleryBtn.addEventListener('click',async()=>{
+ if(shots.length!==targetCount())return;
+ latestDataUrl=await renderStrip();
+ try{const items=getGallery();items.unshift({data:latestDataUrl,createdAt:Date.now()});localStorage.setItem('littleMomentsGallery',JSON.stringify(items.slice(0,12)));paintGallery();saveGalleryBtn.textContent='Saved ✓';setTimeout(()=>saveGalleryBtn.textContent='Save to gallery',1200)}
+ catch(e){alert('Penyimpanan browser penuh. Hapus beberapa data galeri atau download hasil foto.')}
+});
+paintTemplateFavorites();paintStickerControls();updatePreview();paintGallery();makePageQR();
+window.addEventListener('pagehide',stopCamera);
+</script>
+</body>
+</html>
