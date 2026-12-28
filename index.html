@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7e9e4">
+<title>Little Moments — Gen Z Photo Studio</title>
+<style>
+:root{--ink:#342b2a;--muted:#857775;--pink:#e8bdb5;--cream:#fffaf6;--line:#eadbd5;--accent:#a85f58}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#f7ddd5 0,transparent 32%),#f7f1eb;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1120px;margin:auto;padding:26px 22px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:Georgia,serif;font-size:24px;letter-spacing:.02em}.tag{font-size:12px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+main{max-width:1120px;margin:16px auto 70px;padding:0 22px}.intro{text-align:center;margin:28px 0 30px}.intro h1{font:clamp(36px,6vw,58px)/1.05 Georgia,serif;margin:0 0 12px}.intro p{color:var(--muted);margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:22px;align-items:start}
+.panel{background:rgba(255,250,246,.9);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 16px 50px #75534b12}
+.camera-wrap{position:relative;background:#211d1c;border-radius:15px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}.placeholder{color:#f7e9e4;text-align:center;padding:25px}.placeholder .cam{font-size:42px}.placeholder p{color:#d6c3bd;font-size:13px}
+#countdown{position:absolute;inset:0;display:none;place-items:center;color:white;font-size:100px;font-weight:800;text-shadow:0 4px 20px #0008;background:#0002}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;background:#eee0da;color:var(--ink)}.btn.primary{background:var(--accent);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.options{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fffaf6;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:13px;cursor:pointer}.chip.active{background:#f0d8d1;border-color:#d9aaa0}
+select,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:white;color:var(--ink)}
+.preview-area{min-height:250px;display:grid;place-items:center;background:#f4e9e3;border-radius:15px;padding:14px}
+#strip{background:white;padding:12px;width:min(190px,100%);box-shadow:0 8px 25px #513b321c;display:grid;gap:8px}
+#strip .shot{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee;display:block}
+.strip-caption{text-align:center;font:12px Georgia,serif;letter-spacing:.08em;padding:5px 0 2px;color:#5d4945}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}.section-title{font:22px Georgia,serif;margin:0 0 12px}.result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#strip{transition:transform .28s ease,opacity .28s ease}
+.preview-area.result-ready{background:linear-gradient(135deg,#f7dce7,#fff9fb);position:relative}
+.preview-area.result-ready:before,.preview-area.result-ready:after{content:"✧  ♡  ✧";position:absolute;color:#d77ca5;font-size:20px;letter-spacing:8px;opacity:.85}
+.preview-area.result-ready:before{top:9px;left:12px}.preview-area.result-ready:after{bottom:9px;right:12px}
+#strip{background-image:linear-gradient(#e7cbd5 1px,transparent 1px),linear-gradient(90deg,#e7cbd5 1px,transparent 1px);background-size:12px 12px}
+#strip .strip-caption{font-weight:800;letter-spacing:.12em}
+#strip .shot{border:4px solid #fff;box-shadow:0 2px 8px #60414b22}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+#flash.active{animation:cameraFlash .38s ease-out}
+#countdown{animation:countPulse .7s ease-in-out}
+@keyframes countPulse{0%{transform:scale(.55);opacity:.2}45%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes cameraFlash{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+.qr-area{display:grid;place-items:center;min-height:130px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.qr-area img{width:132px;height:132px;image-rendering:pixelated}
+#frameUpload{width:100%;font-size:12px}
+.template-card{position:relative}
+.template-fav{position:absolute;right:7px;top:7px;border:0;border-radius:99px;background:#ffffffdd;color:#a45d7b;width:25px;height:25px;cursor:pointer;font-size:15px;line-height:1}
+.template-fav.active{background:#f8dce8;color:#a12e66}
+.sticker-overlay{position:absolute;z-index:5;font-size:28px;cursor:grab;touch-action:none;user-select:none;text-shadow:0 2px 7px #0005;transform:translate(-50%,-50%);padding:2px 4px;border:1px dashed transparent;border-radius:8px}.sticker-overlay:active,.sticker-overlay.dragging{cursor:grabbing;background:#ffffff55;border-color:#ffffffcc;z-index:20}.sticker-overlay:focus{outline:1px dashed var(--accent);border-color:#ffffff99}
+.per-photo-frames{display:grid;gap:6px}
+.per-photo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.per-photo-row select{max-width:150px;padding:6px;border:1px solid var(--line);border-radius:8px;background:white}
+.design-preview-note{font-size:11px;color:var(--muted);text-align:center;padding:6px}
+
+.template-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.template-card{border:1px solid var(--line);border-radius:13px;padding:9px;background:#fffaf6;text-align:left;cursor:pointer;color:var(--ink);transition:transform .18s,border-color .18s,box-shadow .18s}
+.template-card:hover{transform:translateY(-2px)}
+.template-card.active{border:2px solid var(--accent);box-shadow:0 5px 16px #a85f5820;padding:8px}
+.template-swatch{height:62px;border-radius:8px;margin-bottom:7px;display:grid;place-items:center;font:16px Georgia,serif;letter-spacing:.08em}
+.template-card strong{display:block;font-size:12px}
+.template-card small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.template-store{max-height:520px;overflow-y:auto;padding:2px 3px 5px;scrollbar-width:thin}
+.template-card{min-height:112px}
+
+#strip.animate{transform:scale(.96);opacity:.45}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gallery-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;min-width:0}
+.gallery-item img{width:100%;display:block;aspect-ratio:3/4;object-fit:contain;background:#f3ece8}
+.gallery-item button{width:100%;margin-top:6px;padding:7px;border:0;border-radius:8px;background:#eee0da;color:var(--ink);font-size:11px}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}header{padding-top:18px}.intro{margin-top:18px}.panel{padding:14px}}
+
+/* V10 — polished printed photo-strip finish */
+.preview-area{background:radial-gradient(circle at 15% 12%,#fff 0,transparent 36%),linear-gradient(145deg,#f5e5e7,#eee6e1);padding:24px;overflow:hidden}
+#strip{width:min(218px,100%);padding:13px 13px 15px;gap:8px;position:relative;border:1px solid #ffffffc9;box-shadow:0 18px 38px #47343a2b,0 3px 8px #47343a12;transform:rotate(-1deg);transition:transform .25s ease;isolation:isolate}
+#strip:before{content:"";position:absolute;inset:6px;border:1px solid #ffffffa8;pointer-events:none;z-index:0}
+#strip>*{position:relative;z-index:1}
+#strip .strip-caption{font-family:Georgia,serif;font-size:12px;letter-spacing:.16em;padding:8px 4px 10px;text-transform:uppercase}
+#strip .shot{aspect-ratio:4/3;border:5px solid #fff;box-shadow:0 3px 10px #49343b22;object-fit:cover}
+#strip .sticker-overlay{filter:drop-shadow(0 2px 2px #0003);font-size:25px}
+#strip .design-preview-note{font-size:8px;letter-spacing:.08em}
+@media(max-width:700px){.preview-area{padding:18px}#strip{width:min(205px,100%)}}
+
+
+/* V12: double-column checkerboard photobooth print */
+#strip{width:min(430px,100%);padding:15px 14px 17px;display:block;gap:0}
+#strip .strip-caption{text-align:center;margin-bottom:12px;padding:8px 4px 12px}
+#strip .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:9px;background-color:#b83245;background-image:conic-gradient(#fff8f2 25%,transparent 0 50%,#fff8f2 0 75%,transparent 0);background-size:18px 18px;border:1px solid #ffffffa8}
+#strip .photo-cell{min-width:0;background:#fff;padding:4px;box-shadow:0 2px 7px #38232b30}
+#strip .photo-cell .shot{width:100%;aspect-ratio:4/3;border:0;box-shadow:none}
+#strip .sticker-overlay{font-size:27px}
+@media(max-width:700px){#strip{width:min(100%,390px)}#strip .photo-grid{gap:7px;padding:7px;background-size:14px 14px}}
+
+
+.strip-bg-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fffaf7}
+.strip-bg-tools label{font-size:11px;font-weight:700;color:#80616d;align-self:end}
+.strip-bg-tools select{width:100%;min-width:0;padding:9px;border:1px solid #e6d4dc;border-radius:9px;background:white;color:#4b3943}
+.strip-bg-tools input[type=color]{width:100%;height:37px;border:1px solid #e6d4dc;border-radius:9px;padding:3px;background:white}
+@media(max-width:700px){.strip-bg-tools{grid-template-columns:1fr 1fr}}
+
+/* V14 sticker interaction: visible, touch-friendly drag target */
+#strip{position:relative;isolation:isolate}
+#strip .sticker-overlay{z-index:50!important;pointer-events:auto!important;touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab;min-width:34px;min-height:34px;display:grid;place-items:center;background:#ffffff24;border:1px dashed #ffffff99;border-radius:10px}
+#strip .sticker-overlay.dragging{z-index:100!important;cursor:grabbing;background:#ffffff88;outline:2px solid #d98bad}
+#stickers .chip[draggable="true"]{cursor:grab;touch-action:none}
+
+.template-filters{display:flex;gap:7px;overflow-x:auto;padding:5px 1px 12px;scrollbar-width:thin}
+.template-filter{flex:0 0 auto;border:1px solid #e5cbd5;background:#fff8fb;color:#795466;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer}
+.template-filter.active{background:#d85c82;color:#fff;border-color:#d85c82}
+.template-store{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:470px;overflow:auto;padding:3px}
+.template-card{position:relative;min-width:0;border:1px solid #ead9e0;border-radius:13px;background:#fffafc;padding:7px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:transform .16s,border-color .16s}
+.template-card:hover{transform:translateY(-2px);border-color:#d87b9a}
+.template-card.active{border:2px solid #d85c82;box-shadow:0 0 0 2px #f8d9e4}
+.template-card .template-swatch{height:116px;width:100%;border:2px solid;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 5px;overflow:hidden}
+.template-card .mini-brand{font:italic 10px Georgia,serif;letter-spacing:.03em}
+.template-card .mini-photos{width:76%;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px 0}
+.template-card .mini-photos i{display:block;background:linear-gradient(135deg,#c7aeb4,#786c75);border:2px solid #fff9;border-radius:2px;min-height:15px}
+.template-card .mini-footer{font:7px Georgia,serif;text-align:center;letter-spacing:.08em}
+.template-card strong{font-size:11px;line-height:1.2;color:#453640}
+.template-card small{font-size:9px;line-height:1.3;color:#927b87;max-height:24px;overflow:hidden}
+.template-card .template-fav{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;background:#fff;color:#c45e83;display:grid;place-items:center;z-index:2}
+.template-card .template-fav.active{background:#c45e83;color:white}
+
+:root{--ink:#fff0f3;--muted:#d1aeb8;--pink:#f58aa8;--cream:#351a27;--line:#754153;--accent:#ec6689}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#5b263c 0,transparent 35%),linear-gradient(135deg,#28121e,#3c1b2b 55%,#21111c);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.studio-header{max-width:1600px;margin:auto;padding:15px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #8b5264;background:#2a121fdd;position:sticky;top:0;z-index:30;backdrop-filter:blur(14px)}
+.brand-lockup{min-width:220px}.brand{font:italic 34px Georgia,serif;color:#ffd9e3;letter-spacing:-.04em}.brand span{color:#ff9ab7}.tag{font-size:9px;letter-spacing:.24em;text-align:center;color:#e5b9c6}
+.studio-nav{display:flex;gap:8px;align-items:center}.studio-nav a{color:#f6dce4;text-decoration:none;padding:11px 17px;border-radius:999px;font-size:14px}.studio-nav .nav-active{background:linear-gradient(135deg,#f58da8,#c93d69);color:#fff;box-shadow:0 5px 18px #d8447140}.header-pill{border:1px solid #9e6a48;background:#553522;color:#ffdfa5;border-radius:999px;padding:10px 16px;font-size:12px}
+.studio-main{max-width:1600px;margin:24px auto 45px;padding:0 20px}.intro{display:none}.studio-workspace{display:grid;grid-template-columns:minmax(360px,1.12fr) minmax(250px,.62fr) minmax(420px,1.08fr);gap:14px;align-items:stretch}
+.panel{background:linear-gradient(155deg,#542638e8,#321827f5);border:1px solid #8b5064;border-radius:25px;padding:16px;box-shadow:0 18px 50px #10071170;min-width:0}.section-title{font:22px Georgia,serif;color:#ffe8ee;margin:0 0 14px}
+.camera-wrap{background:#120e15;border:2px solid #d47b94;border-radius:20px;overflow:hidden;aspect-ratio:4/3}
+.btn{border:1px solid #9c6376;border-radius:999px;padding:11px 15px;font-weight:700;cursor:pointer;background:#52283a;color:#ffeaf0}.btn.primary{background:linear-gradient(135deg,#ff9bb3,#d74670);color:#351321;border-color:#ffb2c5}.btn:disabled{opacity:.4}
+.field{margin:13px 0}.field label{color:#f8cbd8;font-size:11px;letter-spacing:.09em}.options{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #986277;background:#442235;color:#ffeaf0;border-radius:999px;padding:8px 11px}.chip.active{background:#f6a0b6;color:#421b2a;border-color:#ffd0dc}.hint{color:#d9b6c1;font-size:11px}
+.print-panel{display:flex;flex-direction:column;gap:10px;align-items:stretch}.print-panel .strip-bg-tools{background:#482235;border-color:#8a5266}.print-panel .strip-bg-tools label{color:#f4c6d3}.print-panel select,.settings-panel select,.settings-panel input[type=text]{background:#3b2030;color:#fff0f3;border-color:#87536a}
+.print-panel .preview-area{flex:1;min-height:440px;background:radial-gradient(circle at 50% 35%,#794256,#321827);border:1px solid #8e5a70;padding:14px}#strip{width:min(100%,270px);background-color:#fff8f3}
+.print-panel .field{margin:3px 0}.print-panel .result-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.settings-panel{max-height:calc(100vh - 125px);overflow:auto;scrollbar-color:#a95d79 #3b1c2b}
+.settings-panel .field{padding:12px;border:1px solid #78485d;border-radius:16px;background:#47223580}.settings-panel .template-filters{padding:8px 0}.settings-panel .template-filter{background:#3d2030;color:#ffeaf0;border-color:#986176}.settings-panel .template-filter.active{background:#f28ba7;color:#411a29}.settings-panel .template-store{grid-template-columns:repeat(4,minmax(0,1fr));max-height:440px}.settings-panel .template-card{background:#472337;border-color:#8c5b70;color:#fff0f3}.settings-panel .template-card strong{color:#fff0f3}.settings-panel .template-card small{color:#d7b4c0}.settings-panel .template-card.active{border-color:#ff9eb7}.settings-panel .qr-area{background:#fff;border:0}.settings-panel .gallery-item{background:#492438;border-color:#87566c;color:#fff}.settings-panel .gallery-item button{background:#f58da8;color:#421b2a}
+#status{color:#f4cbd6}footer{color:#c99eae}
+@media(max-width:1250px){.studio-workspace{grid-template-columns:minmax(320px,1fr) minmax(230px,.65fr)}.settings-panel{grid-column:1/-1;max-height:none}.settings-panel .template-store{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){.studio-header{padding:12px;flex-wrap:wrap;gap:10px}.brand{font-size:27px}.studio-nav{order:3;width:100%;overflow:auto}.studio-nav a{white-space:nowrap;padding:9px 12px}.header-pill{display:none}.studio-main{padding:0 10px;margin:12px auto}.studio-workspace{grid-template-columns:1fr}.settings-panel{grid-column:auto;max-height:none}.settings-panel .template-store{grid-template-columns:repeat(3,minmax(0,1fr))}.print-panel .preview-area{min-height:360px}}
+
+/* V16.1 — rich artwork thumbnails instead of empty placeholder tiles */
+.settings-panel .template-card .template-swatch{
+ position:relative;height:150px;border-radius:9px;padding:8px 6px 7px;
+ box-shadow:inset 0 0 0 1px #ffffff70,0 5px 12px #16091435;
+ background-image:linear-gradient(145deg,#ffffff24,transparent 42%);
+}
+.settings-panel .template-card .mini-brand{font:italic 11px Georgia,serif;letter-spacing:.01em;text-shadow:0 1px 3px #0002}
+.settings-panel .template-card .mini-photos{width:82%;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:7px 0}
+.settings-panel .template-card .mini-photos i{
+ display:block;min-height:22px;border:2px solid #fffdf5;border-radius:3px;
+ background:radial-gradient(ellipse at 52% 34%,#e9c4b6 0 10%,transparent 11%),radial-gradient(ellipse at 50% 92%,#49333d 0 27%,transparent 28%),linear-gradient(145deg,#d9a8a0 0%,#7c6879 47%,#334c59 100%);
+ box-shadow:0 2px 5px #20131d55;
+}
+.settings-panel .template-card .mini-photos i:nth-child(2){background:radial-gradient(ellipse at 48% 35%,#f0c9b8 0 10%,transparent 11%),radial-gradient(ellipse at 50% 92%,#403044 0 27%,transparent 28%),linear-gradient(145deg,#b4c5cb 0%,#8e8da5 48%,#4d566e 100%)}
+.settings-panel .template-card .mini-photos i:nth-child(3){background:radial-gradient(ellipse at 54% 34%,#e8bfae 0 10%,transparent 11%),radial-gradient(ellipse at 50% 92%,#51404b 0 27%,transparent 28%),linear-gradient(145deg,#d7b1a3 0%,#8a7880 50%,#536c68 100%)}
+.settings-panel .template-card .mini-photos i:nth-child(4){background:radial-gradient(ellipse at 50% 34%,#efc8b7 0 10%,transparent 11%),radial-gradient(ellipse at 50% 92%,#443342 0 27%,transparent 28%),linear-gradient(145deg,#c5b0c8 0%,#7e8798 50%,#4b6471 100%)}
+.settings-panel .template-card .mini-footer{font:7px Georgia,serif;text-align:center;letter-spacing:.08em;text-shadow:0 1px 3px #0002}
+.settings-panel .template-card[data-preset="love"] .template-swatch:after,
+.settings-panel .template-card[data-preset="balletbow"] .template-swatch:after,
+.settings-panel .template-card[data-preset="sweetheart"] .template-swatch:after{content:"♡ ୨୧ ♡";position:absolute;right:5px;top:25px;font-size:12px;color:inherit;opacity:.9}
+.settings-panel .template-card[data-preset="wildflower"] .template-swatch:after,
+.settings-panel .template-card[data-preset="matchapicnic"] .template-swatch:after,
+.settings-panel .template-card[data-preset="picnic"] .template-swatch:after{content:"✿  ❀  ✿";position:absolute;left:5px;top:25px;font-size:10px;color:inherit;opacity:.85}
+.settings-panel .template-card[data-preset="newspaper"] .template-swatch:after,
+.settings-panel .template-card[data-preset="newspaper2"] .template-swatch:after,
+.settings-panel .template-card[data-preset="filmclub"] .template-swatch:after{content:"THE PHOTO ISSUE";position:absolute;bottom:26px;left:0;right:0;text-align:center;font:6px Georgia,serif;letter-spacing:.12em;color:inherit;opacity:.75}
+
+/* V17 template catalog artwork variety */
+.settings-panel .template-card .template-swatch{height:158px;position:relative;overflow:hidden;border-width:3px!important}
+.settings-panel .template-card .mini-photos i{border-radius:4px;min-height:23px}
+.settings-panel .template-card[data-preset="ribbonpolka"] .template-swatch:after,
+.settings-panel .template-card[data-preset="peachribbon"] .template-swatch:after{content:"୨୧";position:absolute;top:25px;right:7px;font:24px Georgia}
+.settings-panel .template-card[data-preset="daisychain"] .template-swatch:after,
+.settings-panel .template-card[data-preset="gardenparty"] .template-swatch:after{content:"✿ ❀ ✿";position:absolute;top:25px;left:0;right:0;text-align:center;font-size:13px}
+.settings-panel .template-card[data-preset="filmroll"] .template-swatch:before,
+.settings-panel .template-card[data-preset="newspaperclub"] .template-swatch:before{content:"▮ ▮ ▮ ▮ ▮";position:absolute;left:2px;top:45px;bottom:25px;writing-mode:vertical-rl;letter-spacing:8px;font-size:9px}
+.settings-panel .template-card[data-preset="midnightstars"] .template-swatch:after,
+.settings-panel .template-card[data-preset="pixelheart"] .template-swatch:after{content:"✦  ·  ✧  ·  ✦";position:absolute;top:25px;left:0;right:0;text-align:center}
+.settings-panel .template-card[data-preset="butterfly"] .template-swatch:after,
+.settings-panel .template-card[data-preset="lavenderlace"] .template-swatch:after{content:"🦋  ♡  🦋";position:absolute;top:25px;left:0;right:0;text-align:center;font-size:12px}
+.settings-panel .template-card[data-preset="heartstamp"] .template-swatch:after,
+.settings-panel .template-card[data-preset="laceheart"] .template-swatch:after{content:"♡  ♥  ♡";position:absolute;top:25px;left:0;right:0;text-align:center;font-size:13px}
+
+/* V18: photo mat and gutters belong to the selected template */
+#strip .photo-grid{
+ background:transparent!important;
+ background-image:none!important;
+ border:2px solid var(--template-accent,#c98aa2)!important;
+ border-radius:2px;
+}
+#strip .photo-cell{
+ background:var(--template-mat,#fffaf7)!important;
+ border:1px solid var(--template-accent,#c98aa2)!important;
+ padding:5px!important;
+}
+#strip .photo-cell .shot{border:2px solid var(--template-accent,#c98aa2)!important}
+#strip[data-template="disco"] .photo-grid,
+#strip[data-template="chrome"] .photo-grid,
+#strip[data-template="silver"] .photo-grid{border:3px double var(--template-accent)!important}
+#strip[data-template="filmclub"] .photo-grid,
+#strip[data-template="filmroll"] .photo-grid,
+#strip[data-template="newspaper"] .photo-grid,
+#strip[data-template="newspaper2"] .photo-grid,
+#strip[data-template="newspaperclub"] .photo-grid{border:5px dashed var(--template-accent)!important}
+#strip[data-template="ginghampink"] .photo-grid,
+#strip[data-template="ginghammatcha"] .photo-grid,
+#strip[data-template="picnic"] .photo-grid{border:2px solid var(--template-accent)!important;outline:1px dashed var(--template-accent);outline-offset:3px}
+#strip[data-template="love"] .photo-cell,
+#strip[data-template="balletbow"] .photo-cell,
+#strip[data-template="ribbonpolka"] .photo-cell,
+#strip[data-template="sweetheart"] .photo-cell{border-radius:9px!important}
+
+/* Saved templates stay pinned first with a clear NEW marker */
+.settings-panel .template-card.saved-template{
+ border-color:#f39ab3!important;
+ box-shadow:0 5px 18px #f08aa833;
+}
+.settings-panel .template-card .saved-new-badge{
+ position:absolute;top:7px;left:7px;z-index:3;
+ padding:3px 7px;border-radius:999px;
+ background:linear-gradient(135deg,#ff9db7,#e94d7c);
+ color:#fff;font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.1em;
+ box-shadow:0 2px 7px #5a1b3440;
+}
+
+/* Inspired by the requested booth-strip references */
+.settings-panel .template-card[data-preset="freekittiwblue"] .template-swatch:after,
+.settings-panel .template-card[data-preset="freekittiwpink"] .template-swatch:after{
+ content:"✦  ▪  ✦";position:absolute;top:24px;left:0;right:0;text-align:center;font-size:12px
+}
+.settings-panel .template-card[data-preset="chocoribbon"] .template-swatch:after{
+ content:"୨୧  ♡  ୨୧";position:absolute;top:24px;left:0;right:0;text-align:center;font-size:14px
+}
+.settings-panel .template-card[data-preset="onefineday"] .template-swatch:after{
+ content:"☼  ✿  ☼";position:absolute;top:24px;left:0;right:0;text-align:center;font-size:12px
+}
+.settings-panel .template-card[data-preset="pixelquest"] .template-swatch:after{
+ content:"✦  ▪  ★  ▪  ✦";position:absolute;top:24px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:2px
+}
+.settings-panel .template-card[data-preset="classicsbar"] .template-swatch:after{
+ content:"—  01  —";position:absolute;bottom:23px;left:0;right:0;text-align:center;font:8px Georgia,serif;letter-spacing:2px
+}
+
+/* V20: six bespoke vertical photobooth frames */
+#strip{width:min(100%,390px)!important;padding:12px!important;border-radius:18px!important;overflow:hidden}
+#strip>.strip-caption{display:none!important}
+#strip .booth-template-art{position:relative;padding:14px 13px 12px;display:flex;flex-direction:column;gap:10px;min-height:220px;overflow:hidden;border:3px solid var(--template-accent);box-shadow:inset 0 0 0 3px #ffffff55}
+#strip .booth-art-top,#strip .booth-art-bottom{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 3px}
+#strip .booth-art-brand{font:900 20px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+#strip .booth-art-top small{font:700 9px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+#strip .booth-art-bottom{font-size:20px;letter-spacing:.16em}
+#strip .photo-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr!important;gap:12px!important;padding:10px!important;background:transparent!important;border:0!important}
+#strip .photo-cell{padding:6px!important;border:3px solid var(--template-accent)!important;background:var(--template-mat)!important;min-width:0;box-shadow:0 3px 8px #17102255!important}
+#strip .photo-cell .shot{width:100%;aspect-ratio:1.55!important;min-height:90px;border:0!important;background:#1e293b!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:700 11px Arial;letter-spacing:.12em}
+#strip .photo-cell .slot-plus{font-size:30px;line-height:1;color:#ffffffb8}
+#strip .photo-cell .shot small{font-size:9px;color:#ffffffa8}
+#strip[data-template="freekittiwblue"] .booth-template-art{background-color:#dceaf4;background-image:linear-gradient(45deg,#315a7a 25%,transparent 25%,transparent 75%,#315a7a 75%),linear-gradient(45deg,#315a7a 25%,transparent 25%,transparent 75%,#315a7a 75%);background-size:34px 34px;background-position:0 0,17px 17px;color:#315a7a;border-color:#f6d35e}
+#strip[data-template="freekittiwblue"] .booth-art-top,#strip[data-template="freekittiwblue"] .booth-art-bottom{background:#fff8e8;border:2px solid #f6d35e;border-radius:12px}
+#strip[data-template="freekittiwblue"] .photo-cell{border-color:#f6d35e!important;border-radius:12px!important}
+#strip[data-template="freekittiwpink"] .booth-template-art{background-color:#f5e1e9;background-image:radial-gradient(#e79bb8 2px,transparent 3px);background-size:22px 22px;color:#8e536b;border-color:#fffafd}
+#strip[data-template="freekittiwpink"] .photo-cell{border-color:#e79bb8!important;border-radius:18px!important}
+#strip[data-template="chocoribbon"] .booth-template-art{background-color:#4a2d38;background-image:radial-gradient(#d89aa9 3px,transparent 4px);background-size:24px 24px;color:#ffe8e7;border-color:#d89aa9}
+#strip[data-template="chocoribbon"] .photo-cell{border-color:#d89aa9!important;border-radius:8px!important}
+#strip[data-template="onefineday"] .booth-template-art{background:linear-gradient(145deg,#d9e8ef,#f8f0df);color:#41677a;border-color:#8fb8c7}
+#strip[data-template="onefineday"] .photo-cell{border-color:#8fb8c7!important;border-radius:22px!important}
+#strip[data-template="pixelquest"] .booth-template-art{background-color:#182d4b;background-image:radial-gradient(#65d5e8 2px,transparent 3px);background-size:25px 25px;color:#e5f5ff;border-color:#65d5e8}
+#strip[data-template="pixelquest"] .photo-cell{border:5px solid #65d5e8!important;border-radius:0!important;box-shadow:4px 4px 0 #0c1c31!important}
+#strip[data-template="classicsbar"] .booth-template-art{background:#ece8df;color:#4a4540;border-color:#8d8981}
+#strip[data-template="classicsbar"] .booth-art-top,#strip[data-template="classicsbar"] .booth-art-bottom{border-top:1px solid #8d8981;border-bottom:1px solid #8d8981}
+#strip[data-template="classicsbar"] .photo-cell{border:4px double #8d8981!important;border-radius:0!important}
+#strip .design-preview-note{font-size:10px;text-align:center;opacity:.65;margin-top:6px}
+
+/* Little Moments brand lockup */
+#strip .booth-art-brand{font-family:Georgia,serif!important;font-size:clamp(18px,5vw,23px)!important;letter-spacing:.08em!important}
+#strip .booth-art-top small,.brand-footer-sub{font:700 9px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+#strip .booth-art-bottom{font:900 15px Georgia,serif;letter-spacing:.1em;gap:5px}
+#strip .booth-art-bottom .brand-footer-sub{display:block;font-size:8px;letter-spacing:.18em}
+
+/* V22 decorative photo accents: generic fictional photobooth portraits */
+#strip .booth-decor-photo{display:block;width:82%;max-width:300px;aspect-ratio:1.48;object-fit:cover;object-position:center;border:4px solid var(--template-accent);border-radius:12px;margin:0 auto;box-shadow:0 5px 14px #120b1833;position:relative;z-index:2}
+#strip .booth-decor-top{margin-top:2px;margin-bottom:4px}
+#strip .booth-decor-bottom{margin-top:5px;margin-bottom:3px}
+#strip .booth-art-top{padding-bottom:5px}
+#strip .booth-art-bottom{padding-top:5px}
+
+/* V23: captured-photo rendering override */
+#strip .photo-cell .shot.has-captured-photo{
+ background-color:#1e293b!important;
+ background-image:inherit;
+}
+#strip .photo-cell .shot.has-captured-photo .slot-plus,
+#strip .photo-cell .shot.has-captured-photo small{display:none!important}
+
+/* V27: stickers are applied automatically to every photo slot when clicked */
+#strip .photo-cell .photo-sticker-auto{
+ position:absolute!important;left:82%!important;top:16%!important;
+ transform:translate(-50%,-50%)!important;z-index:8!important;
+ display:grid;place-items:center;pointer-events:none;
+ font-size:clamp(18px,3.2vw,30px);line-height:1;
+ filter:drop-shadow(0 2px 3px #0008);
+}
+#stickers .sticker-help::after{content:'Klik stiker untuk memasang/melepas di semua foto';}
+
+/* V31: every template has its own front-cover identity */
+#strip .booth-art-top{position:relative}
+#strip .booth-art-brand{display:block;max-width:100%;line-height:1.12;text-wrap:balance}
+#strip .booth-art-top small{opacity:.82}
+#strip .booth-art-bottom{font-family:Georgia,serif;font-weight:700;font-size:clamp(11px,3vw,15px);letter-spacing:.13em;line-height:1.25}
+#strip .booth-art-bottom .brand-footer-sub{font:700 8px Arial,sans-serif;letter-spacing:.16em}
+#strip .booth-template-art[data-brand="freekittiwblue"] .booth-art-brand{font-family:Georgia,serif;letter-spacing:.16em;text-shadow:2px 2px 0 #ffffff}
+#strip .booth-template-art[data-brand="freekittiwpink"] .booth-art-brand{font-family:cursive;font-style:italic;letter-spacing:.04em}
+#strip .booth-template-art[data-brand="chocoribbon"] .booth-art-brand{font-family:Georgia,serif;letter-spacing:.2em;text-shadow:0 2px 0 #9b6575}
+#strip .booth-template-art[data-brand="onefineday"] .booth-art-brand{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:.1em}
+#strip .booth-template-art[data-brand="pixelquest"] .booth-art-brand{font-family:monospace;letter-spacing:.08em;text-shadow:3px 3px 0 #10223b}
+#strip .booth-template-art[data-brand="classicsbar"] .booth-art-brand{font-family:Georgia,serif;letter-spacing:.22em;border-top:1px solid currentColor;border-bottom:1px solid currentColor;padding:7px 2px}
+#strip .booth-template-art[data-brand="ribbonpolka"] .booth-art-brand,
+#strip .booth-template-art[data-brand="peachribbon"] .booth-art-brand,
+#strip .booth-template-art[data-brand="lavenderlace"] .booth-art-brand{font-family:cursive;font-style:italic}
+#strip .booth-template-art[data-brand="filmroll"] .booth-art-brand,
+#strip .booth-template-art[data-brand="newspaperclub"] .booth-art-brand{font-family:monospace;letter-spacing:.14em}
+#strip .booth-template-art[data-brand="midnightstars"] .booth-art-brand,
+#strip .booth-template-art[data-brand="pixelheart"] .booth-art-brand,
+#strip .booth-template-art[data-brand="retroarcade"] .booth-art-brand{font-family:monospace;letter-spacing:.1em;text-shadow:2px 2px 0 #0005}
+#strip .booth-template-art[data-brand="gardenparty"] .booth-art-brand,
+#strip .booth-template-art[data-brand="daisychain"] .booth-art-brand,
+#strip .booth-template-art[data-brand="butterfly"] .booth-art-brand{font-style:italic;letter-spacing:.06em}
+
+
+/* V33: three vertical reference-inspired photo booth designs */
+#strip[data-template="pinkribbon"],#strip[data-template="teddyred"],#strip[data-template="monostar"]{width:min(245px,100%);padding:12px;display:block;position:relative;}
+#strip[data-template="pinkribbon"]{background:#f7dfe6!important;border:1px solid #e9b6c5;color:#8d5367;box-shadow:0 16px 32px #4b263022}
+#strip[data-template="teddyred"]{background:#8d1e32!important;border:5px solid #b94b5b;color:#fff2e9;box-shadow:0 16px 32px #4b263044}
+#strip[data-template="monostar"]{background:#f4f1eb!important;border:2px solid #27252a;color:#252329;box-shadow:0 16px 32px #19151b30}
+#strip[data-template="pinkribbon"] .booth-template-art,
+#strip[data-template="teddyred"] .booth-template-art,
+#strip[data-template="monostar"] .booth-template-art{display:flex;flex-direction:column;gap:10px;padding:4px;position:relative}
+#strip[data-template="pinkribbon"] .booth-art-top{padding:8px 4px 10px;text-align:center;border-bottom:2px solid #e9b6c5}
+#strip[data-template="pinkribbon"] .booth-art-brand{font:italic 22px Georgia,serif;letter-spacing:.06em;color:#a75e77}
+#strip[data-template="pinkribbon"] .booth-art-top small{display:block;font:700 7px Arial,sans-serif;letter-spacing:.2em;margin-top:4px}
+#strip[data-template="teddyred"] .booth-art-top{text-align:center;padding:9px 3px 11px;border-bottom:2px solid #d78b91}
+#strip[data-template="teddyred"] .booth-art-brand{font:900 21px Georgia,serif;letter-spacing:.12em;color:#fff4e9;text-shadow:2px 2px #581a29}
+#strip[data-template="teddyred"] .booth-art-top small{display:block;font:700 7px Arial,sans-serif;letter-spacing:.18em;margin-top:4px;color:#ffd6cf}
+#strip[data-template="monostar"] .booth-art-top{text-align:center;padding:9px 3px;border-bottom:1px solid #37333a}
+#strip[data-template="monostar"] .booth-art-brand{font:italic 20px Georgia,serif;letter-spacing:.12em;color:#252329}
+#strip[data-template="monostar"] .booth-art-top small{display:block;font:700 7px Arial,sans-serif;letter-spacing:.18em;margin-top:4px}
+#strip[data-template="pinkribbon"] .photo-grid,
+#strip[data-template="teddyred"] .photo-grid,
+#strip[data-template="monostar"] .photo-grid{display:grid;grid-template-columns:1fr;gap:9px;padding:0;background:none;border:0}
+#strip[data-template="pinkribbon"] .photo-cell{position:relative;padding:4px;background:#fff8fa;border:2px solid #e8b3c3;box-shadow:0 2px 7px #8d536722}
+#strip[data-template="pinkribbon"] .photo-cell:nth-child(odd){border-radius:3px 12px 3px 12px}
+#strip[data-template="pinkribbon"] .photo-cell:nth-child(even){border-radius:12px 3px 12px 3px}
+#strip[data-template="pinkribbon"] .photo-cell:after{content:'୨୧';position:absolute;right:5px;top:-12px;color:#d982a0;font-size:22px;text-shadow:0 1px #fff}
+#strip[data-template="pinkribbon"] .photo-cell:nth-child(2n):after{content:'♡';left:5px;right:auto;top:auto;bottom:-11px;font-size:18px}
+#strip[data-template="teddyred"] .photo-cell{position:relative;padding:4px;background:#f9e8df;border:3px solid #c85c66;box-shadow:0 2px 7px #230b143d}
+#strip[data-template="teddyred"] .photo-cell:after{content:'🧸';position:absolute;right:-8px;top:-12px;font-size:22px;filter:drop-shadow(0 1px 1px #fff)}
+#strip[data-template="teddyred"] .photo-cell:nth-child(2n):after{content:'🐻';left:-8px;right:auto;top:auto;bottom:-12px}
+#strip[data-template="monostar"] .photo-cell{position:relative;padding:4px;background:#fff;border:1px solid #252329;box-shadow:0 2px 5px #0002}
+#strip[data-template="monostar"] .photo-cell:after{content:'☆';position:absolute;right:-9px;top:-13px;color:#17151b;font-size:24px;text-shadow:0 1px #fff}
+#strip[data-template="monostar"] .photo-cell:nth-child(2n):after{content:'✦';left:-9px;right:auto;top:auto;bottom:-13px}
+#strip[data-template="pinkribbon"] .shot,#strip[data-template="teddyred"] .shot,#strip[data-template="monostar"] .shot{aspect-ratio:1.28/1;border:0;box-shadow:none}
+#strip[data-template="pinkribbon"] .booth-art-bottom,#strip[data-template="teddyred"] .booth-art-bottom,#strip[data-template="monostar"] .booth-art-bottom{text-align:center;padding:8px 3px 5px;font-size:10px;letter-spacing:.13em}
+#strip[data-template="pinkribbon"] .booth-art-bottom{color:#a75e77;border-top:1px solid #e9b6c5}
+#strip[data-template="teddyred"] .booth-art-bottom{color:#fff1e8;border-top:1px solid #d78b91}
+#strip[data-template="monostar"] .booth-art-bottom{color:#252329;border-top:1px solid #252329}
+#strip[data-template="pinkribbon"] .brand-footer-sub,#strip[data-template="teddyred"] .brand-footer-sub,#strip[data-template="monostar"] .brand-footer-sub{display:block;margin-top:4px;font:700 7px Arial,sans-serif;letter-spacing:.18em}
+.template-card[data-preset="pinkribbon"] .template-swatch{background-image:url('assets/pink-ribbon-frame.png')!important;background-size:cover!important;background-position:center!important}
+.template-card[data-preset="teddyred"] .template-swatch{background-image:url('assets/teddy-red-frame.png')!important;background-size:cover!important;background-position:center!important}
+.template-card[data-preset="monostar"] .template-swatch{background-image:url('assets/mono-star-frame.png')!important;background-size:cover!important;background-position:center!important}
+.template-card[data-preset="pinkribbon"] .mini-brand,.template-card[data-preset="pinkribbon"] .mini-photos,.template-card[data-preset="pinkribbon"] .mini-footer,
+.template-card[data-preset="teddyred"] .mini-brand,.template-card[data-preset="teddyred"] .mini-photos,.template-card[data-preset="teddyred"] .mini-footer,
+.template-card[data-preset="monostar"] .mini-brand,.template-card[data-preset="monostar"] .mini-photos,.template-card[data-preset="monostar"] .mini-footer{visibility:hidden}
+@media(max-width:420px){#strip[data-template="pinkribbon"],#strip[data-template="teddyred"],#strip[data-template="monostar"]{width:min(100%,245px)}}
+
+
+
+/* V35 — every catalog thumbnail gets its own miniature frame design */
+.settings-panel .template-card .template-swatch{isolation:isolate;gap:5px;}
+.settings-panel .template-card .template-swatch:before{pointer-events:none;z-index:0;}
+.settings-panel .template-card .template-swatch:after{pointer-events:none;z-index:2;}
+.settings-panel .template-card .mini-brand,.settings-panel .template-card .mini-photos,.settings-panel .template-card .mini-footer{position:relative;z-index:1}
+.settings-panel .template-card .mini-brand{max-width:100%;text-align:center;font-size:10px!important;line-height:1.05;text-transform:uppercase;}
+.settings-panel .template-card .mini-photos{min-height:0;}
+.settings-panel .template-card .mini-photos i{min-height:0!important;}
+/* Blue memory: icy gingham + four neat instant-photo windows */
+.settings-panel .template-card[data-preset="freekittiwblue"] .template-swatch{background-color:#eaf7fb!important;background-image:repeating-linear-gradient(0deg,#76bad0 0 5px,transparent 5px 13px),repeating-linear-gradient(90deg,#76bad0 0 5px,transparent 5px 13px)!important;border:5px solid #f7ffff!important;color:#245d78!important}
+.settings-panel .template-card[data-preset="freekittiwblue"] .mini-photos{grid-template-columns:1fr 1fr;width:86%;gap:4px}
+.settings-panel .template-card[data-preset="freekittiwblue"] .mini-photos i{border:3px solid #fff!important;border-radius:2px!important;box-shadow:0 1px 3px #28566a55}
+.settings-panel .template-card[data-preset="freekittiwblue"] .template-swatch:after{content:"✦  BLUE MEMORY  ✦";top:auto;bottom:5px;font:7px Georgia,serif;letter-spacing:1px}
+/* Pink daydream: blush vertical contact sheet with bow accents */
+.settings-panel .template-card[data-preset="freekittiwpink"] .template-swatch{background:linear-gradient(90deg,#f7d9e5,#fff7f8 18%,#fff7f8 82%,#f7d9e5)!important;border:4px solid #e9a9c0!important;color:#9a5872!important}
+.settings-panel .template-card[data-preset="freekittiwpink"] .mini-photos{grid-template-columns:1fr;width:62%;gap:3px}
+.settings-panel .template-card[data-preset="freekittiwpink"] .mini-photos i{border:3px solid #fff!important;border-radius:7px!important}
+.settings-panel .template-card[data-preset="freekittiwpink"] .template-swatch:after{content:"୨୧  ♡  ୨୧";top:auto;bottom:5px;font:15px Georgia,serif}
+/* Choco Ribbon: dark chocolate polka dots, 2x2 frames and ribbon */
+.settings-panel .template-card[data-preset="chocoribbon"] .template-swatch{background-color:#56313f!important;background-image:radial-gradient(#e8b5c4 1.8px,transparent 2px)!important;background-size:12px 12px!important;border:4px solid #f8e8e2!important;color:#fff0ec!important}
+.settings-panel .template-card[data-preset="chocoribbon"] .mini-photos{grid-template-columns:1fr 1fr;width:84%;gap:4px}
+.settings-panel .template-card[data-preset="chocoribbon"] .mini-photos i{border:3px solid #fff2eb!important;border-radius:5px!important}
+.settings-panel .template-card[data-preset="chocoribbon"] .template-swatch:after{content:"୨୧";top:26px;right:9px;left:auto;font:22px Georgia,serif}
+/* One Fine Day: sunny postcard with offset stacked frames */
+.settings-panel .template-card[data-preset="onefineday"] .template-swatch{background:linear-gradient(145deg,#fff7dc,#f7e6c9)!important;border:5px solid #fffdf3!important;color:#8b6949!important;box-shadow:inset 0 0 0 2px #e8c78c,0 5px 12px #16091435!important}
+.settings-panel .template-card[data-preset="onefineday"] .mini-photos{grid-template-columns:1fr;width:66%;gap:3px;transform:rotate(-2deg)}
+.settings-panel .template-card[data-preset="onefineday"] .mini-photos i{border:3px solid #fff!important;border-radius:2px!important}
+.settings-panel .template-card[data-preset="onefineday"] .template-swatch:after{content:"☼  ✿  ☼";top:auto;bottom:5px;font-size:13px}
+/* Pixel Play: arcade screen with cyan pixel frame */
+.settings-panel .template-card[data-preset="pixelquest"] .template-swatch{background-color:#162b49!important;background-image:linear-gradient(90deg,#54d7e7 25%,transparent 25% 75%,#54d7e7 75%),linear-gradient(#54d7e7 25%,transparent 25% 75%,#54d7e7 75%)!important;background-size:12px 12px!important;background-blend-mode:soft-light!important;border:4px solid #61d9e9!important;color:#e7fbff!important}
+.settings-panel .template-card[data-preset="pixelquest"] .mini-photos{grid-template-columns:1fr;width:58%;gap:3px}
+.settings-panel .template-card[data-preset="pixelquest"] .mini-photos i{border:2px solid #69dbea!important;border-radius:0!important}
+.settings-panel .template-card[data-preset="pixelquest"] .template-swatch:after{content:"✦  ▪  PRESS START  ▪  ✦";top:auto;bottom:5px;font:6px monospace;letter-spacing:0}
+/* Classics Bar: archival cream film contact sheet with side-label feel */
+.settings-panel .template-card[data-preset="classicsbar"] .template-swatch{background:#f2eee5!important;border:5px solid #fffdf7!important;color:#514b45!important;box-shadow:inset 0 0 0 1px #b8afa1,0 5px 12px #16091435!important}
+.settings-panel .template-card[data-preset="classicsbar"] .mini-photos{grid-template-columns:1fr;width:70%;gap:3px}
+.settings-panel .template-card[data-preset="classicsbar"] .mini-photos i{border:2px solid #fff!important;border-radius:0!important;filter:grayscale(.8)}
+.settings-panel .template-card[data-preset="classicsbar"] .template-swatch:after{content:"—  01 · 02 · 03  —";top:auto;bottom:5px;font:6px Georgia,serif;letter-spacing:1px}
+/* Pink Ribbon: tall pink strip, bow and soft rounded photo cells */
+.settings-panel .template-card[data-preset="pinkribbon"] .template-swatch{background:linear-gradient(90deg,#f5cbd8,#fff4f6 18%,#fff4f6 82%,#f5cbd8)!important;border:4px solid #e7a7bd!important;color:#9a5c73!important}
+.settings-panel .template-card[data-preset="pinkribbon"] .mini-photos{grid-template-columns:1fr;width:58%;gap:3px}
+.settings-panel .template-card[data-preset="pinkribbon"] .mini-photos i{border:3px solid white!important;border-radius:8px!important}
+.settings-panel .template-card[data-preset="pinkribbon"] .template-swatch:after{content:"୨୧  ♡  ୨୧";top:auto;bottom:5px;font:16px Georgia,serif}
+/* Teddy Club: warm red frame with playful bear-stamp accents */
+.settings-panel .template-card[data-preset="teddyred"] .template-swatch{background:linear-gradient(135deg,#9d263b,#671b31)!important;border:5px solid #f7e5d9!important;color:#fff2e8!important;box-shadow:inset 0 0 0 2px #d98b82,0 5px 12px #16091435!important}
+.settings-panel .template-card[data-preset="teddyred"] .mini-photos{grid-template-columns:1fr;width:65%;gap:3px}
+.settings-panel .template-card[data-preset="teddyred"] .mini-photos i{border:3px solid #fcefe5!important;border-radius:3px!important}
+.settings-panel .template-card[data-preset="teddyred"] .template-swatch:after{content:"ʕ•ᴥ•ʔ  ♡  ʕ•ᴥ•ʔ";top:auto;bottom:5px;font-size:10px}
+/* Mono Star: monochrome gallery with star speckles and slim film frames */
+.settings-panel .template-card[data-preset="monostar"] .template-swatch{background:radial-gradient(circle,#777 1px,transparent 1.5px),#25242a!important;background-size:10px 10px!important;border:4px solid #f7f4ed!important;color:#fff!important}
+.settings-panel .template-card[data-preset="monostar"] .mini-photos{grid-template-columns:1fr 1fr;width:82%;gap:3px}
+.settings-panel .template-card[data-preset="monostar"] .mini-photos i{filter:grayscale(1);border:2px solid #f5f2eb!important;border-radius:0!important}
+.settings-panel .template-card[data-preset="monostar"] .template-swatch:after{content:"✦  ·  ★  ·  ✦";top:auto;bottom:5px;font-size:11px}
+
+
+/* V44 — Wanted Cowboy: vintage western poster with a visible cowboy hat */
+#strip[data-template="wantedcowboy"]{width:min(265px,100%);padding:12px!important;display:block;position:relative;background:#6b432b!important;color:#f5e2bd!important;border:5px solid #9a6b3f!important;box-shadow:0 16px 32px #2d1b1238}
+#strip[data-template="wantedcowboy"] .booth-template-art{display:flex;flex-direction:column;gap:9px;padding:10px 8px 8px;background-color:#d8b77e!important;background-image:radial-gradient(#9a7045 .8px,transparent 1.4px)!important;background-size:9px 9px!important;color:#4b2d1c;border:3px solid #f4dfb5!important;box-shadow:inset 0 0 0 2px #8c5b32}
+#strip[data-template="wantedcowboy"] .booth-art-top{padding:3px 2px 10px;border-bottom:3px double #8c5b32}
+#strip[data-template="wantedcowboy"] .booth-art-top:before{content:"🤠";display:block;font-size:34px;line-height:1.15;filter:drop-shadow(0 2px 1px #6a432b55);margin-bottom:3px}
+#strip[data-template="wantedcowboy"] .booth-art-brand{font-family:Georgia,serif!important;font-size:31px!important;font-weight:1000;letter-spacing:.11em!important;color:#4b2d1c;text-shadow:1px 1px 0 #f4dfb5,2px 2px 0 #8c5b32}
+#strip[data-template="wantedcowboy"] .booth-art-top small{font:900 8px Georgia,serif;letter-spacing:.18em;color:#704326}
+#strip[data-template="wantedcowboy"] .photo-grid{gap:9px!important;padding:2px 3px!important}
+#strip[data-template="wantedcowboy"] .photo-cell{padding:5px!important;background:#f4dfb5!important;border:3px solid #8c5b32!important;border-radius:1px!important;box-shadow:3px 3px 0 #704326!important}
+#strip[data-template="wantedcowboy"] .photo-cell:nth-child(even){transform:rotate(1deg)}
+#strip[data-template="wantedcowboy"] .photo-cell:nth-child(odd){transform:rotate(-.7deg)}
+#strip[data-template="wantedcowboy"] .shot{aspect-ratio:1.38!important;border:1px solid #8c5b32!important;filter:sepia(.12)}
+#strip[data-template="wantedcowboy"] .booth-art-bottom{padding:8px 3px 4px;border-top:3px double #8c5b32;color:#4b2d1c;font:900 12px Georgia,serif!important;letter-spacing:.12em!important}
+#strip[data-template="wantedcowboy"] .brand-footer-sub{color:#704326;font:800 7px Georgia,serif!important;letter-spacing:.16em!important}
+.settings-panel .template-card[data-preset="wantedcowboy"] .template-swatch{background-color:#d8b77e!important;background-image:radial-gradient(#9a7045 1px,transparent 1.5px)!important;background-size:8px 8px!important;border:4px solid #8c5b32!important;color:#4b2d1c!important}
+.settings-panel .template-card[data-preset="wantedcowboy"] .mini-brand{font:1000 13px Georgia,serif!important;letter-spacing:.12em}
+.settings-panel .template-card[data-preset="wantedcowboy"] .mini-brand:before{content:"🤠";display:block;font-size:19px;margin-bottom:2px}
+.settings-panel .template-card[data-preset="wantedcowboy"] .mini-photos i{border:2px solid #8c5b32!important;border-radius:0!important}
+
+
+/* V45 — Newspaper wanted edition */
+#strip[data-template="wantedcowboy"]{
+ background:#e9dfc9!important;color:#211d18!important;
+ border:1px solid #2d2922!important;padding:9px!important;
+ box-shadow:0 12px 28px #21180f35!important;
+}
+#strip[data-template="wantedcowboy"] .booth-template-art{
+ background-color:#eee6d4!important;
+ background-image:
+  repeating-linear-gradient(0deg,transparent 0 3px,#51483b08 3px 4px),
+  radial-gradient(#786d5b22 .65px,transparent .9px)!important;
+ background-size:auto,5px 5px!important;
+ border:2px solid #29251f!important;box-shadow:none!important;
+ padding:8px 8px 7px!important;gap:7px!important;
+}
+#strip[data-template="wantedcowboy"] .booth-art-top{
+ border-bottom:3px double #29251f!important;
+ padding:2px 2px 7px!important;gap:3px!important;
+}
+#strip[data-template="wantedcowboy"] .booth-art-top:before{
+ content:"THE LITTLE MOMENTS GAZETTE  •  EXTRA EDITION"!important;
+ display:block;font:900 8px Georgia,serif!important;letter-spacing:.12em;
+ color:#24211d!important;border-top:1px solid #29251f;
+ border-bottom:1px solid #29251f;padding:4px 0;margin:0 0 5px!important;
+ filter:none!important;
+}
+#strip[data-template="wantedcowboy"] .booth-art-brand{
+ font:1000 32px Georgia,serif!important;letter-spacing:.09em!important;
+ color:#171512!important;text-shadow:none!important;
+ line-height:1!important;
+}
+#strip[data-template="wantedcowboy"] .booth-art-top small{
+ font:900 8px Georgia,serif!important;letter-spacing:.16em!important;
+ color:#24211d!important;
+}
+#strip[data-template="wantedcowboy"] .booth-art-top:after{
+ content:"HAVE YOU SEEN THIS PERSON?  •  DEAD OR ALIVE";
+ display:block;font:900 7px Georgia,serif;letter-spacing:.08em;
+ color:#29251f;border-top:1px solid #29251f;margin-top:4px;padding-top:4px;
+}
+#strip[data-template="wantedcowboy"] .photo-grid{
+ background:transparent!important;border-top:1px solid #39342c!important;
+ border-bottom:1px solid #39342c!important;padding:7px 3px!important;
+ gap:7px!important;
+}
+#strip[data-template="wantedcowboy"] .photo-cell{
+ background:#f8f3e8!important;border:1px solid #29251f!important;
+ box-shadow:2px 2px 0 #29251f!important;padding:4px!important;
+}
+#strip[data-template="wantedcowboy"] .photo-cell:nth-child(even),
+#strip[data-template="wantedcowboy"] .photo-cell:nth-child(odd){transform:none!important}
+#strip[data-template="wantedcowboy"] .shot{
+ filter:grayscale(.8) sepia(.2) contrast(1.05)!important;
+ border:1px solid #4a4338!important;aspect-ratio:1.42!important;
+}
+#strip[data-template="wantedcowboy"] .booth-art-bottom{
+ border-top:3px double #29251f!important;padding:6px 2px 2px!important;
+ color:#211d18!important;font:900 10px Georgia,serif!important;
+ letter-spacing:.12em!important;
+}
+#strip[data-template="wantedcowboy"] .brand-footer-sub{
+ color:#39342c!important;font:700 7px Georgia,serif!important;
+ letter-spacing:.12em!important;
+}
+.settings-panel .template-card[data-preset="wantedcowboy"] .template-swatch{
+ background-color:#eee6d4!important;
+ background-image:repeating-linear-gradient(0deg,transparent 0 3px,#51483b10 3px 4px)!important;
+ border:2px solid #29251f!important;color:#211d18!important;
+}
+.settings-panel .template-card[data-preset="wantedcowboy"] .mini-brand:before{
+ content:"THE LITTLE MOMENTS GAZETTE"!important;
+ display:block;font:700 5px Georgia,serif;letter-spacing:.08em;
+ border-bottom:1px solid #29251f;padding-bottom:3px;margin-bottom:3px;
+}
+.settings-panel .template-card[data-preset="wantedcowboy"] .mini-brand{
+ font:1000 12px Georgia,serif!important;letter-spacing:.1em;
+}
+.settings-panel .template-card[data-preset="wantedcowboy"] .mini-photos i{
+ border:1px solid #29251f!important;border-radius:0!important;
+}
+
+
+/* V46 — Sticker Pop, inspired by the cobalt-blue reference strip */
+#strip[data-template="stickerpop"]{background:#173e67!important;color:#fff4dc!important;border:4px solid #f8e8c9!important;border-radius:5px!important;padding:8px!important;box-shadow:0 12px 28px #101e2f44!important}
+#strip[data-template="stickerpop"] .booth-template-art{position:relative;background:#245b91!important;background-image:radial-gradient(#ffffff24 .8px,transparent 1px)!important;background-size:8px 8px!important;color:#fff4dc!important;border:3px dotted #f7e8c9!important;box-shadow:inset 0 0 0 3px #ffffff20!important;padding:10px 9px 8px!important;gap:7px!important}
+#strip[data-template="stickerpop"] .booth-art-top{padding:3px 3px 8px!important;gap:3px!important;border-bottom:2px dotted #f7e8c9!important}
+#strip[data-template="stickerpop"] .booth-art-top:before{content:"say";display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:50%;background:#e84e4e;color:#fff8e9;font:italic 900 11px Georgia,serif;transform:rotate(-10deg);box-shadow:0 2px 0 #163b61;margin-bottom:2px}
+#strip[data-template="stickerpop"] .booth-art-brand{font:italic 900 24px Georgia,serif!important;letter-spacing:.01em!important;text-transform:lowercase!important;color:#fff4dc!important;text-shadow:2px 2px 0 #173e67!important;border:2px solid #f7e8c9;border-radius:18px;padding:2px 13px 4px;transform:rotate(-2deg)}
+#strip[data-template="stickerpop"] .booth-art-top small{font:900 8px Arial,sans-serif!important;letter-spacing:.2em!important;color:#ffe6b6!important}
+#strip[data-template="stickerpop"] .photo-grid{padding:6px 4px!important;gap:7px!important;background:transparent!important;border:0!important}
+#strip[data-template="stickerpop"] .photo-cell{position:relative;padding:4px!important;background:#fff5df!important;border:2px solid #f7e8c9!important;border-radius:1px!important;box-shadow:2px 3px 0 #173e67!important}
+#strip[data-template="stickerpop"] .photo-cell:nth-child(odd){transform:rotate(-.6deg)}
+#strip[data-template="stickerpop"] .photo-cell:nth-child(even){transform:rotate(.6deg)}
+#strip[data-template="stickerpop"] .shot{aspect-ratio:1.48!important;border:1px solid #d7c8a9!important;border-radius:0!important}
+#strip[data-template="stickerpop"] .booth-art-bottom{margin:0 3px!important;padding:7px 4px!important;background:#e84e4e!important;color:#fff6e4!important;border:1px solid #ffd9b7!important;font:900 9px Arial,sans-serif!important;letter-spacing:.14em!important;transform:rotate(-1deg)}
+#strip[data-template="stickerpop"] .brand-footer-sub{color:#ffe7c4!important;font:800 7px Arial,sans-serif!important;letter-spacing:.13em!important}
+.settings-panel .template-card[data-preset="stickerpop"] .template-swatch{background:#245b91!important;background-image:radial-gradient(#ffffff45 .8px,transparent 1px)!important;background-size:7px 7px!important;border:3px dotted #f7e8c9!important;color:#fff4dc!important;border-radius:3px!important}
+.settings-panel .template-card[data-preset="stickerpop"] .mini-brand{font:italic 900 11px Georgia,serif!important;text-transform:lowercase;border:1px solid #fff0cf;border-radius:12px;padding:2px 6px}
+.settings-panel .template-card[data-preset="stickerpop"] .mini-brand:before{content:"say";display:inline-block;background:#e84e4e;border-radius:50%;padding:3px;margin-right:3px;font:italic 700 6px Georgia,serif}
+.settings-panel .template-card[data-preset="stickerpop"] .mini-photos i{border:2px solid #fff0cf!important;border-radius:0!important}
+
+
+/* V47 — close visual match to the supplied Mon Booth reference */
+#strip[data-template="stickerpop"]{
+ width:min(265px,100%)!important;padding:7px!important;
+ background:#173e67!important;border:0!important;border-radius:0!important;
+ box-shadow:0 10px 25px #101b2a45!important;color:#fff!important;
+}
+#strip[data-template="stickerpop"] .booth-template-art{
+ padding:7px 7px 6px!important;gap:6px!important;
+ background:#24598b!important;
+ background-image:none!important;
+ border:3px dotted #f7e7c7!important;
+ box-shadow:inset 0 0 0 2px #f7e7c744!important;
+ color:#fff4df!important;position:relative;
+}
+#strip[data-template="stickerpop"] .booth-art-top{
+ min-height:54px;padding:2px 2px 6px!important;gap:3px!important;
+ border:0!important;position:relative;display:flex;
+ flex-direction:column;align-items:center;justify-content:center;
+}
+#strip[data-template="stickerpop"] .booth-art-top:before{
+ content:"say"!important;position:absolute;left:27%;top:0;
+ display:flex;align-items:center;justify-content:center;
+ width:35px;height:35px;border-radius:50%;
+ background:#e84b4b;color:#fff8e9;
+ border:2px solid #f6dcb9;
+ font:italic 900 11px Georgia,serif!important;
+ transform:rotate(-12deg);z-index:3;
+ box-shadow:0 2px 2px #142b48;
+}
+#strip[data-template="stickerpop"] .booth-art-brand{
+ display:block;margin-left:32px!important;
+ padding:3px 12px 4px!important;
+ border:2px solid #f7e7c7!important;border-radius:18px!important;
+ background:#214c78!important;color:#fff5e4!important;
+ font:italic 900 21px Georgia,serif!important;
+ letter-spacing:0!important;text-transform:lowercase!important;
+ text-shadow:none!important;transform:rotate(-2deg);
+}
+#strip[data-template="stickerpop"] .booth-art-top small{
+ margin-top:2px!important;color:#fce8c7!important;
+ font:800 7px Arial,sans-serif!important;letter-spacing:.16em!important;
+}
+#strip[data-template="stickerpop"] .booth-art-top:after{
+ content:"✦";position:absolute;left:5px;bottom:0;
+ color:#f4d56c;font-size:19px;transform:rotate(-15deg);
+}
+#strip[data-template="stickerpop"] .photo-grid{
+ padding:5px 4px!important;gap:5px!important;
+ border:0!important;background:transparent!important;
+}
+#strip[data-template="stickerpop"] .photo-cell{
+ position:relative;padding:4px!important;
+ background:#fff6e5!important;border:3px solid #f8e9cf!important;
+ border-radius:0!important;box-shadow:0 2px 3px #142b4870!important;
+}
+#strip[data-template="stickerpop"] .photo-cell:nth-child(odd),
+#strip[data-template="stickerpop"] .photo-cell:nth-child(even){transform:none!important}
+#strip[data-template="stickerpop"] .photo-cell:before{
+ content:"";position:absolute;z-index:5;top:-8px;left:10px;
+ width:10px;height:10px;border-radius:50%;
+ background:#e94c42;border:1px solid #b72d2a;
+ box-shadow:0 1px 2px #3338;
+}
+#strip[data-template="stickerpop"] .photo-cell:nth-child(2):before{display:none}
+#strip[data-template="stickerpop"] .photo-cell:nth-child(1):after{
+ content:"★";position:absolute;z-index:6;left:-12px;top:42%;
+ color:#f5d76c;font-size:22px;text-shadow:0 1px 2px #3338;
+}
+#strip[data-template="stickerpop"] .photo-cell:nth-child(3):after{
+ content:"🍓";position:absolute;z-index:6;right:-12px;top:42%;
+ font-size:17px;transform:rotate(15deg);
+}
+#strip[data-template="stickerpop"] .shot{
+ aspect-ratio:1.48!important;border:1px solid #d7c7a8!important;
+ border-radius:0!important;
+}
+#strip[data-template="stickerpop"] .booth-art-bottom{
+ display:block!important;text-align:center!important;
+ margin:0 5px!important;padding:5px 3px!important;
+ background:#df4d4c!important;color:#fff4df!important;
+ border:0!important;transform:none!important;
+ font:italic 800 8px Georgia,serif!important;
+ letter-spacing:.07em!important;
+}
+#strip[data-template="stickerpop"] .brand-footer-sub{
+ display:block!important;margin-top:4px!important;padding:3px 2px!important;
+ background:#f6e9cf!important;color:#315477!important;
+ font:700 6px Arial,sans-serif!important;letter-spacing:.13em!important;
+}
+.settings-panel .template-card[data-preset="stickerpop"] .template-swatch{
+ background:#24598b!important;background-image:none!important;
+ border:3px dotted #f7e7c7!important;color:#fff4df!important;
+ border-radius:0!important;
+}
+.settings-panel .template-card[data-preset="stickerpop"] .mini-brand{
+ font:italic 900 10px Georgia,serif!important;text-transform:lowercase;
+ border:1px solid #fff0cf;border-radius:14px;padding:2px 6px;
+}
+.settings-panel .template-card[data-preset="stickerpop"] .mini-brand:before{
+ content:"say";display:inline-block;background:#e84b4b;border-radius:50%;
+ padding:3px;margin-right:3px;font:italic 700 6px Georgia,serif;
+}
+.settings-panel .template-card[data-preset="stickerpop"] .mini-photos i{
+ border:2px solid #fff0cf!important;border-radius:0!important;
+}
+
+</style>
+</head>
+<body>
+<header class="studio-header">
+ <div class="brand-lockup"><div class="brand">Little Moments<span>✦</span></div><div class="tag">PHOTO BOOTH STUDIO</div></div>
+ <nav class="studio-nav"><a class="nav-active" href="#cameraPanel">▣ &nbsp;Photo Booth</a><a href="#templateStore">▦ &nbsp;Template</a><a href="#stickers">♡ &nbsp;Sticker</a><a href="#gallery">▧ &nbsp;Gallery</a></nav>
+ <div class="header-pill">✦ Little moments, forever</div>
+</header>
+<main class="studio-main">
+ <section class="workspace studio-workspace">
+  <div class="panel camera-panel" id="cameraPanel"><div class="panel">
+      <h2 class="section-title">Camera studio</h2>
+      <div class="camera-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="placeholder" id="placeholder"><div class="cam">◎</div><strong>Your camera is waiting</strong><p>Allow camera access to start your photo session.</p></div>
+        <div id="countdown"></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="start">Start camera</button>
+        <button class="btn" id="capture" disabled>Take photo</button>
+        <button class="btn" id="retake" disabled>Retake session</button>
+        <button class="btn" id="flip" disabled>Flip camera</button>
+      </div>
+      <p class="hint">Tip: gunakan pencahayaan dari depan dan posisikan wajah di tengah. Kamera hanya aktif setelah kamu menekan Start camera.</p>
+      <div class="field"><label>Photo filter</label><div class="options" id="filters">
+        <button class="chip active" data-filter="none">Original</button><button class="chip" data-filter="grayscale(1)">B&W</button><button class="chip" data-filter="sepia(.55)">Warm</button><button class="chip" data-filter="contrast(1.15) saturate(1.25)">Pop</button><button class="chip" data-filter="brightness(1.12) saturate(.8)">Soft</button>
+        <button class="chip" data-filter="brightness(.78) contrast(1.22) saturate(.82)">Dark Cinema</button>
+        <button class="chip" data-filter="brightness(.82) contrast(1.12) saturate(.65) sepia(.2)">Vintage Dark</button>
+        <button class="chip" data-filter="brightness(.76) contrast(1.18) saturate(.8) hue-rotate(12deg)">Midnight Blue</button>
+        <button class="chip" data-filter="brightness(.92) contrast(1.3) saturate(.9)">Night Flash</button>
+      </div></div>
+      <div class="field"><label>Photo strip style</label><div class="options" id="styles">
+        <button class="chip active" data-style="classic">Classic</button><button class="chip" data-style="blush">Blush</button><button class="chip" data-style="midnight">Midnight</button>
+      </div></div>
+    </div></div>
+  <section class="panel print-panel">
+   <h2 class="section-title">Live print preview</h2>
+   <div class="strip-bg-tools">
+        <label for="quickBackground">Background photo strip</label>
+        <select id="quickBackground">
+          <option value="grid">Pinterest Grid</option><option value="blush">Blush Paper</option><option value="cream">Clean Cream</option><option value="editorial">Dark Editorial</option><option value="sage">Sage Paper</option><option value="mocha">Mocha Paper</option><option value="blue">Denim Blue</option><option value="silver">Silver Chrome</option><option value="custom">Custom Color</option>
+        </select>
+        <label for="quickBgColor">Pilih warna sendiri</label>
+        <input id="quickBgColor" type="color" value="#f9e8ed">
+      </div>
+      <input id="caption" type="hidden" value=""><input id="photoDate" type="hidden" value=""><select id="captionPosition" hidden><option value="top" selected>Atas</option></select><div id="perPhotoFrames" hidden></div>
+<div class="preview-area"><div id="strip"><div class="strip-caption">LITTLE MOMENTS</div></div></div>
+      <div class="field"><label>Jumlah foto</label><select id="photoCount"><option value="3">3 photos</option><option value="4" selected>4 photos</option><option value="6">6 photos</option></select></div>
+      <div class="field"><label>Session</label><p class="hint" id="status">Belum ada foto. Ambil 4 foto untuk membuat strip.</p></div>
+      <div class="result-actions"><button class="btn primary" id="download" disabled>Download strip</button><button class="btn" id="sharePhoto" disabled>Share photo</button><button class="btn" id="saveGallery" disabled>Save to gallery</button><button class="btn" id="clear" disabled>Clear photos</button></div>
+      
+   <p class="hint">Klik atau geser stiker pada strip untuk mengatur posisinya. Hasil unduhan mengikuti preview.</p>
+  </section>
+  <aside class="panel settings-panel">
+   
+      <h2 class="section-title">Your photo strip</h2>
+      <div class="field"><label>Template Store · pilih desain</label>
+        <p class="hint">Pilih desain · 6 template utama + 3 desain baru. Simpan favoritmu.</p>
+        <div class="template-filters" id="templateFilters">
+          <button class="template-filter active" data-category="all">All</button>
+          <button class="template-filter" data-category="coquette">Coquette</button>
+          <button class="template-filter" data-category="y2k">Y2K</button>
+          <button class="template-filter" data-category="vintage">Vintage</button>
+          <button class="template-filter" data-category="cute">Cute</button>
+          <button class="template-filter" data-category="minimal">Minimal</button>
+          <button class="template-filter" data-category="dark">Dark</button>
+        </div>
+        <div class="template-store" id="templateStore"></div>
+      </div>
+      <div class="field"><label>Favorites</label>
+        <div class="options"><button class="btn" id="showFavorites" type="button">♡ Favorites only</button></div>
+        <p class="hint">Live preview di sebelah kiri akan otomatis mengikuti template yang kamu pilih.</p>
+      </div>
+      <div class="field"><label>Layout strip</label><select id="template"><option value="classic">Classic vertical</option><option value="compact">Compact grid</option><option value="film">Film contact sheet</option></select></div>
+      <div class="field"><label>Custom frame color</label><input id="frameColor" type="color" value="#ffffff" style="height:42px;padding:4px"></div>
+      <div class="field"><label>Upload custom frame (PNG transparan)</label><input id="frameUpload" type="file" accept="image/png,image/webp"></div>
+      <p class="hint">Frame akan ditumpuk di atas foto. Gunakan PNG transparan agar foto tetap terlihat.</p>
+      <div class="field"><label>Stiker · bisa pilih lebih dari satu</label><div class="options" id="stickers"><button class="chip active" data-sticker="">None</button><button class="chip" data-sticker="♥">♥ Heart</button><button class="chip" data-sticker="✦">✦ Sparkle</button><button class="chip" data-sticker="☺">☺ Smile</button><button class="chip" data-sticker="★">★ Star</button></div><p class="hint" id="stickerHelp">Pilih beberapa stiker. Klik stiker yang aktif untuk menghapusnya, lalu geser tiap stiker di preview.</p><p class="hint" id="stickerCount">0 stiker dipilih</p></div>
+      <div class="field"><label>Background hasil foto</label>
+        <select id="resultBackground">
+          <option value="grid">Pinterest Grid · pink</option>
+          <option value="blush">Blush Paper</option>
+          <option value="cream">Clean Cream</option>
+          <option value="editorial">Dark Editorial</option>
+          <option value="sage">Sage Paper</option>
+          <option value="mocha">Mocha Paper</option>
+          <option value="blue">Denim Blue</option>
+          <option value="silver">Silver Chrome</option>
+        </select>
+      </div>
+      <div class="field"><label>QR code booth</label><div id="qrArea" class="qr-area"><span class="hint">QR akan muncul saat website dibuka melalui HTTPS.</span></div><p class="hint">QR membuka halaman Little Moments. Bagikan file hasil foto melalui tombol Share photo.</p></div>
+      <p class="hint">Foto diproses di browser. Galeri disimpan di penyimpanan lokal browser perangkat ini.</p>
+      <div class="field"><label>Gallery</label><div id="gallery" class="gallery"><span class="hint">Belum ada hasil tersimpan. Ambil foto lalu pilih Save to gallery.</span></div></div>
+    
+  </aside>
+ </section>
+</main>
+<footer>Made for your memories · Little Moments Photo Booth</footer>
+<div id="flash"></div>
+<script>
+const video=document.querySelector('#video'), placeholder=document.querySelector('#placeholder');
+const startBtn=document.querySelector('#start'), captureBtn=document.querySelector('#capture'), retakeBtn=document.querySelector('#retake'), flipBtn=document.querySelector('#flip');
+const strip=document.querySelector('#strip'), statusEl=document.querySelector('#status'), countdown=document.querySelector('#countdown');
+const downloadBtn=document.querySelector('#download'), saveGalleryBtn=document.querySelector('#saveGallery'), clearBtn=document.querySelector('#clear'), caption=document.querySelector('#caption');
+const photoCountEl=document.querySelector('#photoCount'), templateEl=document.querySelector('#template'), frameColorEl=document.querySelector('#frameColor');
+const resultBackgroundEl=document.querySelector('#resultBackground'), quickBackgroundEl=document.querySelector('#quickBackground'), quickBgColorEl=document.querySelector('#quickBgColor'), photoDateEl=document.querySelector('#photoDate');
+const captionPositionEl=document.querySelector('#captionPosition'), perPhotoFramesEl=document.querySelector('#perPhotoFrames');
+const showFavoritesBtn=document.querySelector('#showFavorites');
+let favoritesOnly=false, stickerItems=[], nextStickerId=1, shotFrameEnabled=[];
+const frameUpload=document.querySelector('#frameUpload'), sharePhotoBtn=document.querySelector('#sharePhoto'), qrArea=document.querySelector('#qrArea'), flash=document.querySelector('#flash');
+let customFrame=null, activePreset='freekittiwblue';
+const presets={
+ freekittiwblue:{bg:'#dceaf4',fg:'#315a7a',border:'#fffafd',borderSize:13,accent:'#65a8d4',caption:'BLUE MEMORY',footer:'A LITTLE BLUE MEMORY'},
+ freekittiwpink:{bg:'#f5e1e9',fg:'#8e536b',border:'#fffafd',borderSize:13,accent:'#e79bb8',caption:'PINK DAYDREAM',footer:'PINK DAYS, SOFT HEARTS'},
+ chocoribbon:{bg:'#4a2d38',fg:'#ffe8e7',border:'#fff2eb',borderSize:14,accent:'#d89aa9',caption:'CHOCO RIBBON',footer:'POLKA DOTS, BOWS & ROSES'},
+ onefineday:{bg:'#d9e8ef',fg:'#41677a',border:'#fffaf1',borderSize:14,accent:'#8fb8c7',caption:'ONE FINE DAY',footer:'A LITTLE DAY TO KEEP'},
+ pixelquest:{bg:'#182d4b',fg:'#e5f5ff',border:'#f5fcff',borderSize:13,accent:'#65d5e8',caption:'PIXEL QUEST',footer:'8-BIT SKY, STARS & START BUTTON'},
+ classicsbar:{bg:'#ece8df',fg:'#4a4540',border:'#fffdf7',borderSize:16,accent:'#8d8981',caption:'CLASSICS BAR',footer:'SIDE-MARGIN ARCHIVAL PRINT'}
+};;
+Object.assign(presets,{
+ pinkribbon:{bg:'#f7dfe6',fg:'#8d5367',border:'#fff8fa',borderSize:10,accent:'#e8a9bd',caption:'PINK RIBBON',footer:'TIED UP IN LITTLE MOMENTS',frontTitle:'PINK RIBBON',frontSub:'BOWS · SOFT DAYS · SWEET MEMORIES'},
+ teddyred:{bg:'#8d1e32',fg:'#fff2e9',border:'#f9e8df',borderSize:12,accent:'#c85c66',caption:'TEDDY CLUB',footer:'A LITTLE BEAR HUG',frontTitle:'TEDDY CLUB',frontSub:'PLUSH FRIENDS · HAPPY MOMENTS'},
+ monostar:{bg:'#f4f1eb',fg:'#252329',border:'#ffffff',borderSize:9,accent:'#27252a',caption:'MONO STAR',footer:'STARS IN EVERY FRAME',frontTitle:'MONO STAR',frontSub:'BLACK & WHITE · PHOTO DIARY'},
+ wantedcowboy:{bg:'#d8b77e',fg:'#4b2d1c',border:'#f4dfb5',borderSize:12,accent:'#8c5b32',caption:'WANTED',footer:'BOUNTY: ONE GOOD MEMORY',frontTitle:'WANTED',frontSub:'DEAD OR ALIVE · LITTLE MOMENTS'}
+});
+const templateCategories={
+ freekittiwblue:'cute',freekittiwpink:'coquette',chocoribbon:'coquette',
+ onefineday:'cute',pixelquest:'y2k',classicsbar:'vintage',pinkribbon:'coquette',teddyred:'cute',monostar:'vintage'
+};;
+const templateNames={
+ freekittiwblue:'Blue Memory',freekittiwpink:'Pink Daydream',
+ chocoribbon:'Choco Ribbon',onefineday:'One Fine Day',
+ pixelquest:'Pixel Quest',classicsbar:'Classics Bar',pinkribbon:'Pink Ribbon',teddyred:'Teddy Club',monostar:'Mono Star'
+};;
+Object.assign(templateCategories,{
+ ribbonpolka:'coquette',cherryblush:'cute',daisychain:'cute',butterfly:'cute',laceheart:'coquette',
+ polkadot:'cute',filmroll:'vintage',midnightstars:'dark',ginghampink:'coquette',ginghammatcha:'cute',
+ scrapbooktape:'vintage',newspaperclub:'vintage',pixelheart:'y2k',silverglam:'y2k',peachribbon:'coquette',
+ lavenderlace:'coquette',gardenparty:'cute',heartstamp:'coquette',retroarcade:'y2k',oceanpostcard:'minimal'
+});
+Object.assign(templateNames,{
+ ribbonpolka:'Ribbon Polka',cherryblush:'Cherry Blush',daisychain:'Daisy Chain',butterfly:'Butterfly Kisses',
+ laceheart:'Lace & Hearts',polkadot:'Polka Dot Party',filmroll:'Film Roll',midnightstars:'Midnight Stars',
+ ginghampink:'Gingham Girl',ginghammatcha:'Matcha Gingham',scrapbooktape:'Tape & Memories',
+ newspaperclub:'The Memory Times',pixelheart:'Pixel Heart',silverglam:'Silver Glam',peachribbon:'Peach Ribbon',
+ lavenderlace:'Lavender Lace',gardenparty:'Garden Party',heartstamp:'Love Postmark',
+ retroarcade:'Retro Arcade',oceanpostcard:'Ocean Postcard'
+});
+Object.assign(templateCategories,{
+ freekittiwblue:'cute',freekittiwpink:'coquette',chocoribbon:'coquette',
+ onefineday:'cute',pixelquest:'y2k',classicsbar:'vintage'
+});
+Object.assign(templateNames,{
+ freekittiwblue:'Blue Memory',freekittiwpink:'Pink Daydream',
+ chocoribbon:'Choco Ribbon',onefineday:'One Fine Day',
+ pixelquest:'Pixel Quest',classicsbar:'Classics Bar'
+});
+
+Object.assign(presets,{
+ freekittiwblue:{frontTitle:'BLUE MEMORY',frontSub:'A LITTLE BLUE MOMENT'},
+ freekittiwpink:{frontTitle:'PINK DAYDREAM',frontSub:'SOFT DAYS · SWEET MEMORIES'},
+ chocoribbon:{frontTitle:'CHOCO CLUB',frontSub:'BOWS · DOTS · MEMORIES'},
+ onefineday:{frontTitle:'ONE FINE DAY',frontSub:'A DAY WORTH KEEPING'},
+ pixelquest:{frontTitle:'PIXEL PLAY',frontSub:'PRESS START · KEEP THE MOMENT'},
+ classicsbar:{frontTitle:'THE PHOTO ARCHIVE',frontSub:'A CLASSIC LITTLE MEMORY'},
+ pinkribbon:{frontTitle:'PINK RIBBON',frontSub:'BOWS · SOFT DAYS · SWEET MEMORIES'},
+ teddyred:{frontTitle:'TEDDY CLUB',frontSub:'PLUSH FRIENDS · HAPPY MOMENTS'},
+ monostar:{frontTitle:'MONO STAR',frontSub:'BLACK & WHITE · PHOTO DIARY'},
+ wantedcowboy:{frontTitle:'WANTED',frontSub:'DEAD OR ALIVE · LITTLE MOMENTS'}
+});
+
+Object.assign(templateCategories,{stickerpop:'cute'});
+Object.assign(templateNames,{stickerpop:'Sticker Pop'});
+Object.assign(presets,{stickerpop:{bg:'#245b91',fg:'#fff4dc',border:'#fff0cf',borderSize:10,accent:'#f4dcae',caption:'STICKER POP',footer:'SAY CHEESE! · KEEP IT POPPIN’',frontTitle:'STICKER POP',frontSub:'COBALT BLUE · CHERRY STICKERS'}});
+
+Object.entries(presets).forEach(([id,p])=>{
+ if(!p.frontTitle)p.frontTitle=(templateNames[id]||p.caption||'LITTLE MOMENTS').toUpperCase();
+ if(!p.frontSub)p.frontSub='LITTLE MOMENTS · PHOTO BOOTH';
+});
+
+const templateStoreEl=document.querySelector('#templateStore');
+let currentTemplateCategory='all';
+function getSavedTemplateIds(){
+ try{return JSON.parse(localStorage.getItem('littleMomentsFavorites')||'[]').filter(id=>Object.prototype.hasOwnProperty.call(presets,id))}catch(e){return []}
+}
+try{localStorage.setItem('littleMomentsFavorites',JSON.stringify(getSavedTemplateIds()))}catch(e){}
+function renderTemplateStore(category=currentTemplateCategory){
+ currentTemplateCategory=category;
+ templateStoreEl.innerHTML='';
+ const savedIds=getSavedTemplateIds();
+ const entries=Object.entries(presets).sort((a,b)=>(savedIds.includes(b[0])?1:0)-(savedIds.includes(a[0])?1:0));
+ entries.forEach(([id,p])=>{
+  if(category!=='all'&&templateCategories[id]!==category)return;
+  const card=document.createElement('button');card.type='button';card.className='template-card'+(id===activePreset?' active':'');card.dataset.preset=id;
+  const swatch=document.createElement('span');swatch.className='template-swatch';swatch.style.background=p.bg;swatch.style.color=p.fg;swatch.style.borderColor=p.accent||p.fg;
+  swatch.innerHTML='<span class="mini-brand">'+(p.frontTitle||p.caption||'MEMORIES')+'</span><span class="mini-photos"><i></i><i></i><i></i><i></i></span><span class="mini-footer">✦ '+(p.footer||'LITTLE MOMENTS')+' ✦</span>';
+  const strong=document.createElement('strong');strong.textContent=templateNames[id]||p.caption;
+  const small=document.createElement('small');small.textContent=(templateCategories[id]||'style')+' · '+p.footer;
+  if(savedIds.includes(id)||['freekittiwblue','freekittiwpink','chocoribbon','onefineday','pixelquest','classicsbar','pinkribbon','teddyred','monostar','wantedcowboy','stickerpop'].includes(id)){
+   const badge=document.createElement('span');badge.className='saved-new-badge';badge.textContent='NEW';card.append(badge);
+   card.classList.add('saved-template');
+  }
+  card.append(swatch,strong,small);templateStoreEl.append(card);
+ });
+}
+renderTemplateStore();
+document.querySelectorAll('.template-filter').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.template-filter').forEach(b=>b.classList.toggle('active',b===btn));
+ renderTemplateStore(btn.dataset.category);paintTemplateFavorites();
+}));
+const galleryEl=document.querySelector('#gallery');
+let stream=null, shots=[], filter='none', stripStyle='classic', facing='user', busy=false, latestDataUrl=null;
+const filterButtons=[...document.querySelectorAll('#filters .chip')], styleButtons=[...document.querySelectorAll('#styles .chip')];
+const targetCount=()=>Number(photoCountEl.value);
+function shutter(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=new AC(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(1050,ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(420,ctx.currentTime+.09);
+  gain.gain.setValueAtTime(.16,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.13);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.14);osc.onended=()=>ctx.close();
+ }catch(e){}
+}
+function animatePreview(){strip.classList.add('animate');setTimeout(()=>strip.classList.remove('animate'),180)}
+function updatePreview(){
+ animatePreview();strip.dataset.template=activePreset;strip.innerHTML='';
+
+ const livePreset=presets[activePreset]||presets.freekittiwblue;
+ const art=document.createElement('div');art.className='booth-template-art';art.dataset.template=activePreset;art.dataset.brand=activePreset;
+ // V40: set the three decorative backgrounds inline so the export renderer
+ // receives the exact same pattern as the live preview (not stylesheet-only art).
+ const exportPatterns={
+  pixelquest:{color:'#182d4b',image:'linear-gradient(45deg,#65d5e8 25%,transparent 25%,transparent 75%,#65d5e8 75%),linear-gradient(45deg,#65d5e8 25%,transparent 25%,transparent 75%,#65d5e8 75%)',size:'30px 30px',position:'0 0,15px 15px'},
+  chocoribbon:{color:'#4a2d38',image:'radial-gradient(circle,#d89aa9 2.2px,transparent 2.8px)',size:'22px 22px',position:'0 0'},
+  freekittiwpink:{color:'#f5e1e9',image:'radial-gradient(circle,#e79bb8 1.8px,transparent 2.6px)',size:'20px 20px',position:'0 0'}
+ };
+ const exportPattern=exportPatterns[activePreset];
+ if(exportPattern){art.style.setProperty('background-color',exportPattern.color,'important');art.style.setProperty('background-image',exportPattern.image,'important');art.style.setProperty('background-size',exportPattern.size,'important');art.style.setProperty('background-position',exportPattern.position,'important');art.style.setProperty('background-repeat','repeat','important')}
+ const top=document.createElement('div');top.className='booth-art-top';
+ const brand=document.createElement('span');brand.className='booth-art-brand';brand.textContent=livePreset.frontTitle||livePreset.caption||templateNames[activePreset]||'LITTLE MOMENTS';
+ const sub=document.createElement('small');sub.textContent=livePreset.frontSub||'LITTLE MOMENTS · PHOTO BOOTH';
+ top.append(brand,sub);art.append(top);
+ const previewShots=shots.length?shots:Array.from({length:targetCount()},(_,i)=>null);
+ const grid=document.createElement('div');grid.className='photo-grid';grid.dataset.template=activePreset;
+ grid.style.setProperty('--template-accent',livePreset.accent||livePreset.fg);
+ grid.style.setProperty('--template-mat',livePreset.border||'#fffaf7');
+ previewShots.forEach((data,i)=>{
+  const wrap=document.createElement('div');wrap.className='photo-cell';wrap.style.position='relative';
+  const img=document.createElement('div');img.className='shot';
+  if(data){
+   img.style.setProperty('background-image',`url("${data}")`,'important');
+   img.style.setProperty('background-size','cover','important');
+   img.style.setProperty('background-position','center','important');
+   img.style.setProperty('background-repeat','no-repeat','important');
+   img.style.filter=filter;
+   img.classList.add('has-captured-photo');
+  }
+  else{img.innerHTML='<span class="slot-plus">＋</span><small>'+String(i+1).padStart(2,'0')+'</small>'}
+  wrap.append(img);
+  if(customFrame&&shotFrameEnabled[i]!==false){const overlay=document.createElement('img');overlay.src=customFrame.src;overlay.alt='';overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none';wrap.append(overlay)}
+  stickerItems.forEach(item=>{
+   const mark=document.createElement('span');mark.className='photo-sticker-auto';
+   mark.textContent=item.char;mark.setAttribute('aria-label','Stiker '+item.char);
+   wrap.append(mark);
+  });
+  grid.append(wrap);
+ });
+ art.append(grid);
+ const bottom=document.createElement('div');bottom.className='booth-art-bottom';
+ bottom.innerHTML=(livePreset.footer||'MADE OF LITTLE MOMENTS')+'<small class="brand-footer-sub">'+(livePreset.frontSub||'LITTLE MOMENTS · PHOTO BOOTH')+'</small>';
+ art.append(bottom);strip.append(art);
+ renderPerPhotoFrameControls();
+ if(!shots.length){const note=document.createElement('div');note.className='design-preview-note';note.textContent='Preview desain · foto akan mengisi slot saat diambil';strip.append(note)}
+ const preset=livePreset,bg=frameColorEl.value,fg=stripStyle==='midnight'?'#f7e9e4':stripStyle==='blush'?'#754e4a':preset.fg;
+ strip.style.background=bg;strip.style.color=fg;
+ strip.style.backgroundImage='none';strip.style.backgroundColor=preset.bg;
+ strip.style.borderColor=preset.accent||preset.fg;
+ strip.style.setProperty('--template-accent',preset.accent||preset.fg);strip.style.setProperty('--template-mat',preset.border||'#fffaf7');
+ const n=targetCount();statusEl.textContent=shots.length?`${shots.length} dari ${n} foto berhasil diambil.`:`Belum ada foto. Ambil ${n} foto untuk membuat strip.`;
+ captureBtn.disabled=!stream||shots.length>=n||busy;
+ downloadBtn.disabled=!shots.length;saveGalleryBtn.disabled=!shots.length;sharePhotoBtn.disabled=!shots.length;clearBtn.disabled=!shots.length;
+}
+function paintStickerControls(){
+ document.querySelectorAll('#stickers .chip').forEach(b=>{const v=b.dataset.sticker;b.classList.toggle('active',v===''?stickerItems.length===0:stickerItems.some(item=>item.char===v))});
+ const count=document.querySelector('#stickerCount');if(count)count.textContent=`${stickerItems.length} stiker aktif · otomatis di semua foto`;
+}
+function enableStickerDrag(el,item){
+ let dragging=false,startX=0,startY=0,origX=0,origY=0;
+ el.style.pointerEvents='auto';
+ el.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();e.stopPropagation();dragging=true;
+  startX=e.clientX;startY=e.clientY;origX=item.x;origY=item.y;
+  el.classList.add('dragging');
+ });
+ const move=e=>{
+  if(!dragging)return;
+  const r=strip.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  item.x=Math.max(.015,Math.min(.985,origX+(e.clientX-startX)/r.width));
+  item.y=Math.max(.015,Math.min(.985,origY+(e.clientY-startY)/r.height));
+  el.style.left=(item.x*100)+'%';el.style.top=(item.y*100)+'%';
+ };
+ const stop=()=>{if(!dragging)return;dragging=false;el.classList.remove('dragging');};
+ window.addEventListener('pointermove',move);
+ window.addEventListener('pointerup',stop);
+ window.addEventListener('pointercancel',stop);
+ el.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();stickerItems=stickerItems.filter(x=>x.id!==item.id);paintStickerControls();updatePreview()});
+}
+
+function renderPerPhotoFrameControls(){ shotFrameEnabled=shots.map(()=>true); }
+function setFilter(value){filter=value;filterButtons.forEach(b=>b.classList.toggle('active',b.dataset.filter===value));video.style.filter=value;updatePreview()}
+filterButtons.forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+styleButtons.forEach(b=>b.addEventListener('click',()=>{stripStyle=b.dataset.style;styleButtons.forEach(x=>x.classList.toggle('active',x===b));updatePreview()}));
+
+document.querySelectorAll('#stickers .chip[data-sticker]').forEach(chip=>{
+ const value=chip.dataset.sticker;
+ if(!value)return;
+ chip.draggable=true;
+ chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',value);e.dataTransfer.effectAllowed='copy'});
+});
+strip.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
+strip.addEventListener('drop',e=>{
+ e.preventDefault();
+ const value=e.dataTransfer.getData('text/plain');
+ if(!value)return;
+ const r=strip.getBoundingClientRect();
+ const x=Math.max(.03,Math.min(.97,(e.clientX-r.left)/r.width));
+ const y=Math.max(.03,Math.min(.97,(e.clientY-r.top)/r.height));
+ stickerItems.push({id:nextStickerId++,char:value,x,y});
+ paintStickerControls();updatePreview();
+});
+document.querySelectorAll('#stickers .chip').forEach(b=>b.addEventListener('click',()=>{
+ const value=b.dataset.sticker;
+ if(!value){stickerItems=[]}
+ else{
+  const existing=stickerItems.findIndex(item=>item.char===value);
+  if(existing>=0)stickerItems.splice(existing,1);
+  else{const offset=stickerItems.length;stickerItems.push({id:nextStickerId++,char:value,x:Math.max(.08,Math.min(.92,.72-(offset%3)*.2)),y:Math.max(.06,Math.min(.94,.12+Math.floor(offset/3)*.12))})}
+ }
+ paintStickerControls();updatePreview();
+}));
+[photoCountEl,templateEl,frameColorEl,resultBackgroundEl].forEach(el=>el.addEventListener('input',updatePreview));
+quickBackgroundEl.value=resultBackgroundEl.value;quickBackgroundEl.addEventListener('change',()=>{resultBackgroundEl.value=quickBackgroundEl.value;updatePreview()});quickBgColorEl.addEventListener('input',updatePreview);
+let favoriteTemplates=[];try{favoriteTemplates=JSON.parse(localStorage.getItem('littleMomentsFavorites')||'[]')}catch(e){}
+function paintTemplateFavorites(){
+ document.querySelectorAll('.template-card').forEach(card=>{
+  let fav=card.querySelector('.template-fav');if(!fav){fav=document.createElement('span');fav.className='template-fav';fav.setAttribute('role','button');fav.setAttribute('tabindex','0');card.append(fav)}
+  const active=favoriteTemplates.includes(card.dataset.preset);fav.textContent=active?'♥':'♡';fav.classList.toggle('active',active);
+  fav.onclick=e=>{e.stopPropagation();toggleFavorite(card.dataset.preset)};
+  fav.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleFavorite(card.dataset.preset)}};
+  card.hidden=favoritesOnly&&!active;
+ });
+}
+function toggleFavorite(id){
+ favoriteTemplates=favoriteTemplates.includes(id)?favoriteTemplates.filter(x=>x!==id):[...favoriteTemplates,id];
+ try{localStorage.setItem('littleMomentsFavorites',JSON.stringify(favoriteTemplates))}catch(e){}
+ renderTemplateStore(currentTemplateCategory);paintTemplateFavorites();
+}
+showFavoritesBtn.addEventListener('click',()=>{favoritesOnly=!favoritesOnly;showFavoritesBtn.textContent=favoritesOnly?'♥ Show all templates':'♡ Favorites only';paintTemplateFavorites()});
+templateStoreEl.addEventListener('click',e=>{
+ const card=e.target.closest('.template-card');
+ if(!card||!templateStoreEl.contains(card))return;
+ const selectedPreset=card.dataset.preset;
+ if(!presets[selectedPreset])return;
+ activePreset=selectedPreset;
+ try{localStorage.setItem('littleMomentsPreset',activePreset)}catch(e){}
+ document.querySelectorAll('.template-card').forEach(c=>c.classList.toggle('active',c===card));
+ const preset=presets[activePreset];
+ frameColorEl.value=preset.bg;caption.value=preset.caption;
+ updatePreview();
+ strip.dataset.template=activePreset;
+ strip.setAttribute('aria-label','Live preview: '+(templateNames[activePreset]||activePreset));
+});
+frameUpload.addEventListener('change',()=>{
+ const file=frameUpload.files&&frameUpload.files[0];if(!file)return;
+ if(!/^image\/(png|webp)$/.test(file.type)){alert('Gunakan file PNG atau WebP.');frameUpload.value='';return}
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{customFrame=img;updatePreview()};img.src=reader.result};reader.readAsDataURL(file);
+});
+function makePageQR(){
+ const url=location.href.split('#')[0];
+ if(!/^https?:$/.test(location.protocol)){qrArea.textContent='QR tersedia setelah website dipasang di hosting HTTPS.';return}
+ const img=document.createElement('img');img.alt='QR code untuk membuka Little Moments';
+ img.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(url);
+ qrArea.replaceChildren(img);
+}
+photoCountEl.addEventListener('change',()=>{if(shots.length>targetCount())shots=shots.slice(0,targetCount());updatePreview()});
+async function startCamera(){
+ try{
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}},audio:false});
+  video.srcObject=stream;video.style.display='block';placeholder.style.display='none';startBtn.textContent='Camera on';startBtn.disabled=true;captureBtn.disabled=false;retakeBtn.disabled=false;flipBtn.disabled=false;
+ }catch(e){alert('Kamera tidak bisa dibuka. Izinkan akses kamera dan pastikan website dibuka lewat HTTPS atau localhost.');}
+}
+startBtn.addEventListener('click',startCamera);
+flipBtn.addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';await startCamera()});
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function countdownShot(){
+ for(let n=3;n>0;n--){countdown.textContent=n;countdown.style.display='grid';await wait(700)}
+ countdown.style.display='none';
+}
+captureBtn.addEventListener('click',async()=>{
+ if(!stream||busy||shots.length>=targetCount())return;busy=true;captureBtn.disabled=true;
+ await countdownShot();
+ const c=document.createElement('canvas');c.width=video.videoWidth||1280;c.height=video.videoHeight||960;
+ const ctx=c.getContext('2d');
+ if(facing==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}
+ ctx.filter='none';ctx.drawImage(video,0,0,c.width,c.height);shutter();
+ flash.classList.remove('active');void flash.offsetWidth;flash.classList.add('active');
+ shots.push(c.toDataURL('image/jpeg',.92));shotFrameEnabled.push(true);busy=false;updatePreview();
+ if(shots.length===targetCount())statusEl.textContent='Selesai! Photo strip kamu siap di-download atau disimpan ke galeri.';
+});
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none';placeholder.style.display='grid';startBtn.disabled=false;startBtn.textContent='Start camera';captureBtn.disabled=true;flipBtn.disabled=true}
+function clearSession(){shots=[];shotFrameEnabled=[];updatePreview()}
+clearBtn.addEventListener('click',clearSession);
+retakeBtn.addEventListener('click',()=>{clearSession();if(!stream)startCamera()});
+let html2canvasPromise=null;
+function loadHtml2Canvas(){
+ if(window.html2canvas)return Promise.resolve(window.html2canvas);
+ if(html2canvasPromise)return html2canvasPromise;
+ html2canvasPromise=new Promise((resolve,reject)=>{
+  const sources=[
+   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+   'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+  ];
+  let index=0;
+  const tryNext=()=>{
+   if(index>=sources.length){reject(new Error('Library render belum termuat. Periksa koneksi internet lalu refresh halaman.'));return}
+   const script=document.createElement('script');script.src=sources[index++];script.async=true;
+   script.onload=()=>window.html2canvas?resolve(window.html2canvas):tryNext();
+   script.onerror=()=>{script.remove();tryNext()};document.head.append(script);
+  };
+  tryNext();
+ });
+ return html2canvasPromise;
+}
+async function renderStrip(){
+ // Render the real DOM node with html2canvas instead of drawing an SVG
+ // foreignObject. The latter can taint the destination canvas in Chromium
+ // when CSS/image resources are nested inside the SVG document.
+ const render=await loadHtml2Canvas();
+ const source=strip;
+ const width=Math.max(1,Math.ceil(source.getBoundingClientRect().width));
+ const height=Math.max(1,Math.ceil(source.scrollHeight));
+ const canvas=await render(source,{
+  backgroundColor:'#ffffff',
+  scale:2,
+  useCORS:true,
+  allowTaint:false,
+  logging:false,
+  width,
+  height,
+  windowWidth:Math.max(document.documentElement.clientWidth,width),
+  onclone:(doc)=>{
+   const cloned=doc.querySelector('#strip');
+   if(!cloned)return;
+   cloned.querySelectorAll('.design-preview-note,.per-photo-frames').forEach(el=>el.remove());
+   cloned.classList.remove('animate');
+   cloned.style.setProperty('transform','none','important');
+   cloned.style.setProperty('max-width','none','important');
+   cloned.style.setProperty('height','auto','important');
+   const art=cloned.querySelector('.booth-template-art');
+   if(art){
+    const patterns={
+     pixelquest:{color:'#182d4b',image:'linear-gradient(45deg,#65d5e8 25%,transparent 25%,transparent 75%,#65d5e8 75%),linear-gradient(45deg,#65d5e8 25%,transparent 25%,transparent 75%,#65d5e8 75%)',size:'30px 30px',position:'0 0,15px 15px'},
+     chocoribbon:{color:'#4a2d38',image:'radial-gradient(circle,#d89aa9 2.2px,transparent 2.8px)',size:'22px 22px',position:'0 0'},
+     freekittiwpink:{color:'#f5e1e9',image:'radial-gradient(circle,#e79bb8 1.8px,transparent 2.6px)',size:'20px 20px',position:'0 0'}
+    };
+    const pattern=patterns[cloned.dataset.template];
+    if(pattern){
+     art.style.setProperty('position','relative','important');
+     art.style.setProperty('background-color',pattern.color,'important');
+     art.style.setProperty('background-image','none','important');
+     // Use actual DOM circles instead of CSS radial-gradients: html2canvas
+     // can omit gradient backgrounds in cloned/exported nodes on some browsers.
+     const dots=doc.createElement('div');
+     dots.setAttribute('data-export-pattern','real-dots');
+     dots.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;';
+     const dotColor=cloned.dataset.template==='chocoribbon'?'#d89aa9':'#e79bb8';
+     const step=cloned.dataset.template==='chocoribbon'?22:22;
+     const diameter=cloned.dataset.template==='chocoribbon'?5:4;
+     const artWidth=Math.max(1,art.clientWidth||art.getBoundingClientRect().width);
+     const artHeight=Math.max(1,art.clientHeight||art.getBoundingClientRect().height);
+     for(let y=step/2;y<artHeight;y+=step){
+      for(let x=step/2;x<artWidth;x+=step){
+       const dot=doc.createElement('i');
+       dot.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+diameter+'px;height:'+diameter+'px;border-radius:50%;background:'+dotColor+';display:block;';
+       dots.appendChild(dot);
+      }
+     }
+     art.insertBefore(dots,art.firstChild);
+     art.querySelectorAll('.booth-art-top,.photo-grid,.booth-art-bottom').forEach(el=>{
+      el.style.setProperty('position','relative','important');
+      el.style.setProperty('z-index','1','important');
+     });
+    }
+   }
+  }
+ });
+ if(!canvas||!canvas.width||!canvas.height)throw new Error('Canvas hasil render kosong. Coba refresh dan ambil foto ulang.');
+ return canvas.toDataURL('image/jpeg',.96);
+}
+async function createExportFile(){
+ if(!shots.length)throw new Error('Ambil minimal satu foto dulu sebelum menyimpan.');
+ latestDataUrl=await renderStrip();
+ if(!latestDataUrl||!latestDataUrl.startsWith('data:image/'))throw new Error('Hasil foto belum berhasil dibuat. Coba ulangi.');
+ return latestDataUrl;
+}
+function triggerDownload(dataUrl,filename){
+ const a=document.createElement('a');a.href=dataUrl;a.download=filename;a.style.display='none';document.body.append(a);a.click();a.remove();
+}
+downloadBtn.addEventListener('click',async()=>{
+ const old=downloadBtn.textContent;downloadBtn.disabled=true;downloadBtn.textContent='Menyiapkan...';
+ try{const data=await createExportFile();triggerDownload(data,'little-moments-photo-strip.jpg');statusEl.textContent='Download dimulai. Cek folder Downloads.'}
+ catch(e){console.error('Download strip gagal:',e);alert('Gagal membuat file foto: '+(e.message||'Coba refresh halaman dan ulangi.'))}
+ finally{downloadBtn.textContent=old;downloadBtn.disabled=!shots.length}
+});
+sharePhotoBtn.addEventListener('click',async()=>{
+ const old=sharePhotoBtn.textContent;sharePhotoBtn.disabled=true;sharePhotoBtn.textContent='Menyiapkan...';
+ try{
+  const data=await createExportFile();
+  const blob=await (await fetch(data)).blob();
+  const file=new File([blob],'little-moments-photo-strip.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'My Little Moments photo strip',text:'Made with Little Moments ✳'});statusEl.textContent='Menu share berhasil dibuka.'}
+   catch(e){if(e.name!=='AbortError')throw e;statusEl.textContent='Share dibatalkan.'}
+  }else{triggerDownload(data,file.name);alert('Browser ini tidak mendukung share file langsung. Foto diunduh agar bisa kamu bagikan.');}
+ }catch(e){console.error('Share photo gagal:',e);alert('Gagal menyiapkan foto untuk dibagikan: '+(e.message||'Coba ulangi.'))}
+ finally{sharePhotoBtn.textContent=old;sharePhotoBtn.disabled=!shots.length}
+});
+function getGallery(){try{return JSON.parse(localStorage.getItem('littleMomentsGalleryV2')||'[]')}catch(e){return []}}
+try{const savedPreset=localStorage.getItem('littleMomentsPreset');if(savedPreset&&presets[savedPreset]){activePreset=savedPreset;document.querySelectorAll('.template-card').forEach(c=>c.classList.toggle('active',c.dataset.preset===savedPreset));frameColorEl.value=presets[savedPreset].bg;caption.value=presets[savedPreset].caption}}catch(e){}
+function paintGallery(){
+ const items=getGallery();galleryEl.innerHTML='';
+ if(!items.length){galleryEl.innerHTML='<span class="hint">Belum ada hasil tersimpan. Ambil foto lalu pilih Save to gallery.</span>';return}
+ items.forEach((item,i)=>{const card=document.createElement('div');card.className='gallery-item';const img=document.createElement('img');img.src=item.data;img.alt='Saved photo strip';const btn=document.createElement('button');btn.textContent='Download';btn.addEventListener('click',()=>{const a=document.createElement('a');a.href=item.data;a.download=`little-moments-${i+1}.jpg`;a.click()});card.append(img,btn);galleryEl.append(card)});
+}
+saveGalleryBtn.addEventListener('click',async()=>{
+ const old=saveGalleryBtn.textContent;saveGalleryBtn.disabled=true;saveGalleryBtn.textContent='Menyimpan...';
+ try{
+  const data=await createExportFile();const items=getGallery();items.unshift({data,createdAt:Date.now()});
+  localStorage.setItem('littleMomentsGalleryV2',JSON.stringify(items.slice(0,12)));paintGallery();saveGalleryBtn.textContent='Saved ✓';statusEl.textContent='Foto berhasil disimpan ke Gallery.';
+ }catch(e){console.error('Save gallery gagal:',e);alert('Gagal menyimpan ke Gallery: '+(e.message||'Penyimpanan browser mungkin penuh. Coba download foto.'))}
+ finally{setTimeout(()=>{saveGalleryBtn.textContent=old;saveGalleryBtn.disabled=!shots.length},1200)}
+});
+paintTemplateFavorites();paintStickerControls();updatePreview();paintGallery();makePageQR();
+window.addEventListener('pagehide',stopCamera);
+</script></body>
+</html>
